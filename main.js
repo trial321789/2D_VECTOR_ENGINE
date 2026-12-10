@@ -363,15 +363,144 @@ function drawBackground() {
 }
 
 /* =========================================================
+   CHARACTER CAST (CHARACTER BUILDER INTEGRATION)
+========================================================= */
+
+const CHARACTER_STORAGE_KEY = "VECTOR_ENGINE_CHARACTERS_V1";
+const CAST_STORAGE_KEY = "VECTOR_ENGINE_CAST_V1";
+
+const DEFAULT_DESIGNS = {
+    a: {
+        skin: COLORS.skin,
+        hair: "#382a27",
+        hairStyle: "short",
+        shirt: COLORS.shirtA,
+        pants: "#263448",
+        eye: "#273341",
+        expression: "happy"
+    },
+    b: {
+        skin: COLORS.skin,
+        hair: "#2c211d",
+        hairStyle: "spiky",
+        shirt: COLORS.shirtB,
+        pants: "#303b59",
+        eye: "#273341",
+        expression: "happy"
+    }
+};
+
+const castAInput = document.getElementById("castAInput");
+const castBInput = document.getElementById("castBInput");
+const safeZonesInput = document.getElementById("safeZonesInput");
+
+function loadSavedCharacters() {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(CHARACTER_STORAGE_KEY));
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+        console.warn("Could not load saved characters:", error);
+        return [];
+    }
+}
+
+function loadCast() {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(CAST_STORAGE_KEY));
+        return {
+            a: parsed && typeof parsed.a === "string" ? parsed.a : null,
+            b: parsed && typeof parsed.b === "string" ? parsed.b : null
+        };
+    } catch (error) {
+        console.warn("Could not load cast:", error);
+        return { a: null, b: null };
+    }
+}
+
+let savedCharacters = loadSavedCharacters();
+const cast = loadCast();
+
+function saveCast() {
+    try {
+        localStorage.setItem(CAST_STORAGE_KEY, JSON.stringify(cast));
+    } catch (error) {
+        console.warn("Could not save cast:", error);
+    }
+}
+
+function fillCastSelect(select, slot, fallbackLabel) {
+    select.innerHTML = "";
+
+    const none = document.createElement("option");
+    none.value = "";
+    none.textContent = fallbackLabel;
+    select.appendChild(none);
+
+    savedCharacters.forEach(saved => {
+        const option = document.createElement("option");
+        option.value = saved.id;
+        option.textContent = saved.name || "Unnamed character";
+        select.appendChild(option);
+    });
+
+    select.value = cast[slot] || "";
+}
+
+function refreshCastUI() {
+    savedCharacters = loadSavedCharacters();
+    fillCastSelect(castAInput, "a", "Default - Alex");
+    fillCastSelect(castBInput, "b", "Default - Sam");
+}
+
+function getCastDesign(slot) {
+    const saved = savedCharacters.find(item => item.id === cast[slot]);
+    const fallback = DEFAULT_DESIGNS[slot] || DEFAULT_DESIGNS.a;
+
+    if (!saved) return fallback;
+
+    return {
+        skin: saved.skinColor || fallback.skin,
+        hair: saved.hairColor || fallback.hair,
+        hairStyle: saved.hairStyle || fallback.hairStyle,
+        shirt: saved.shirtColor || fallback.shirt,
+        pants: saved.pantsColor || fallback.pants,
+        eye: saved.eyeColor || fallback.eye,
+        expression: saved.expression || fallback.expression
+    };
+}
+
+castAInput.addEventListener("change", () => {
+    cast.a = castAInput.value || null;
+    saveCast();
+    render();
+});
+
+castBInput.addEventListener("change", () => {
+    cast.b = castBInput.value || null;
+    saveCast();
+    render();
+});
+
+safeZonesInput.addEventListener("change", render);
+
+window.addEventListener("focus", refreshCastUI);
+
+refreshCastUI();
+
+/* =========================================================
    CARTOON CHARACTER
 ========================================================= */
 
-function drawCharacter(character, shirtColor, name) {
+function drawCharacter(character, design, name) {
     const walk = Math.sin(character.walk) * 9;
     const arm = character.arm;
 
     const x = character.x;
     const y = character.y;
+
+    const skin = design.skin;
+    const shirt = design.shirt;
+    const pants = design.pants;
 
     ctx.save();
     ctx.translate(x, y);
@@ -380,58 +509,116 @@ function drawCharacter(character, shirtColor, name) {
     ellipse(0, 8, 57, 14, "#00000025");
 
     // Legs
-    line(-17, -100, -22 + walk, -8, "#263448", 16);
-    line(17, -100, 22 - walk, -8, "#263448", 16);
+    line(-17, -100, -22 + walk, -8, pants, 16);
+    line(17, -100, 22 - walk, -8, pants, 16);
 
     // Shoes
     line(-22 + walk, -8, -38 + walk, -5, "#34475d", 13);
     line(22 - walk, -8, 38 - walk, -5, "#34475d", 13);
 
     // Arms
-    line(-32, -215, -52 + arm * 20, -145, COLORS.skin, 16);
-    line(32, -215, 52 - arm * 20, -145, COLORS.skin, 16);
+    line(-32, -215, -52 + arm * 20, -145, skin, 16);
+    line(32, -215, 52 - arm * 20, -145, skin, 16);
 
     // Body
-    roundedRect(-38, -245, 76, 145, 22, shirtColor);
+    roundedRect(-38, -245, 76, 145, 22, shirt);
 
     // Neck
-    roundedRect(-13, -275, 26, 40, 8, COLORS.skin);
+    roundedRect(-13, -275, 26, 40, 8, skin);
 
     // Head
-    ellipse(0, -310, 49, 54, COLORS.skin);
+    ellipse(0, -310, 49, 54, skin);
 
-    // Hair
-    ctx.fillStyle = "#382a27";
-    ctx.beginPath();
-    ctx.moveTo(-47, -310);
-    ctx.quadraticCurveTo(-55, -370, -4, -367);
-    ctx.quadraticCurveTo(45, -385, 49, -320);
-    ctx.lineTo(28, -338);
-    ctx.lineTo(5, -348);
-    ctx.lineTo(-12, -330);
-    ctx.lineTo(-34, -338);
-    ctx.closePath();
-    ctx.fill();
-
-    // Eyes
-    ellipse(-17, -315, 5, character.blink ? 1 : 7, "#273341");
-    ellipse(17, -315, 5, character.blink ? 1 : 7, "#273341");
-
-    // Eyebrows
-    line(-27, -332, -12, -335, "#382a27", 4);
-    line(12, -335, 27, -332, "#382a27", 4);
-
-    // Smile
-    ctx.beginPath();
-    ctx.arc(0, -295, 15, 0.15, Math.PI - 0.15);
-    ctx.strokeStyle = "#8d453d";
-    ctx.lineWidth = 3;
-    ctx.stroke();
+    drawCharacterHair(design);
+    drawCharacterFace(character, design);
 
     // Shirt detail
     line(-18, -225, 18, -225, "#ffffff70", 3);
 
     ctx.restore();
+}
+
+function drawCharacterHair(design) {
+    if (design.hairStyle === "bald") return;
+
+    ctx.fillStyle = design.hair;
+    ctx.beginPath();
+
+    if (design.hairStyle === "spiky") {
+        ctx.moveTo(-48, -315);
+        ctx.lineTo(-40, -360);
+        ctx.lineTo(-22, -344);
+        ctx.lineTo(-12, -380);
+        ctx.lineTo(2, -348);
+        ctx.lineTo(14, -382);
+        ctx.lineTo(26, -348);
+        ctx.lineTo(40, -366);
+        ctx.lineTo(48, -318);
+        ctx.quadraticCurveTo(0, -352, -48, -315);
+    } else if (design.hairStyle === "long") {
+        ctx.moveTo(-47, -310);
+        ctx.quadraticCurveTo(-55, -370, -4, -367);
+        ctx.quadraticCurveTo(45, -385, 49, -320);
+        ctx.lineTo(56, -232);
+        ctx.quadraticCurveTo(36, -248, 35, -282);
+        ctx.lineTo(29, -330);
+        ctx.quadraticCurveTo(0, -350, -29, -330);
+        ctx.lineTo(-35, -282);
+        ctx.quadraticCurveTo(-36, -248, -56, -232);
+    } else {
+        ctx.moveTo(-47, -310);
+        ctx.quadraticCurveTo(-55, -370, -4, -367);
+        ctx.quadraticCurveTo(45, -385, 49, -320);
+        ctx.lineTo(28, -338);
+        ctx.lineTo(5, -348);
+        ctx.lineTo(-12, -330);
+        ctx.lineTo(-34, -338);
+    }
+
+    ctx.closePath();
+    ctx.fill();
+}
+
+function drawCharacterFace(character, design) {
+    const eye = design.eye;
+    const blink = character.blink;
+    const expression = design.expression;
+
+    if (expression === "surprised") {
+        ellipse(-17, -315, 8, blink ? 1 : 9, "#ffffff");
+        ellipse(17, -315, 8, blink ? 1 : 9, "#ffffff");
+        ellipse(-17, -315, 4, blink ? 1 : 5, eye);
+        ellipse(17, -315, 4, blink ? 1 : 5, eye);
+    } else {
+        ellipse(-17, -315, 5, blink ? 1 : 7, eye);
+        ellipse(17, -315, 5, blink ? 1 : 7, eye);
+    }
+
+    if (expression === "angry") {
+        line(-29, -334, -10, -327, design.hair, 4);
+        line(29, -334, 10, -327, design.hair, 4);
+    } else {
+        line(-27, -332, -12, -335, design.hair, 4);
+        line(12, -335, 27, -332, design.hair, 4);
+    }
+
+    ctx.strokeStyle = "#8d453d";
+    ctx.lineWidth = 3;
+
+    if (expression === "surprised") {
+        ctx.fillStyle = "#8d453d";
+        ctx.beginPath();
+        ctx.ellipse(0, -290, 8, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+    } else if (expression === "sad" || expression === "angry") {
+        ctx.beginPath();
+        ctx.arc(0, -283, 15, Math.PI + 0.15, -0.15);
+        ctx.stroke();
+    } else {
+        ctx.beginPath();
+        ctx.arc(0, -295, 15, 0.15, Math.PI - 0.15);
+        ctx.stroke();
+    }
 }
 
 /* =========================================================
@@ -478,16 +665,34 @@ function drawSpeechBubble(message, x, y, alpha = 1) {
    CAPTION
 ========================================================= */
 
-function drawCaption(message) {
+function drawCaption(message, progress = 1) {
     ctx.save();
 
-    roundedRect(45, 1090, 630, 85, 18, "#172538dd");
+    roundedRect(45, 985, 630, 85, 18, "#172538dd");
 
-    ctx.fillStyle = "#ffffff";
+    const words = message.split(/\s+/).filter(Boolean);
+
+    if (!words.length) {
+        ctx.restore();
+        return;
+    }
+
+    const reveal = clamp(progress / 0.45, 0, 1);
+    const shown = Math.max(1, Math.ceil(reveal * words.length));
+    const visible = words.slice(0, shown);
+
     ctx.font = "bold 31px Arial";
-    ctx.textAlign = "center";
+    ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText(message, WIDTH / 2, 1132);
+
+    let cursorX = WIDTH / 2 - ctx.measureText(visible.join(" ")).width / 2;
+
+    visible.forEach((word, index) => {
+        const isCurrent = index === visible.length - 1 && shown < words.length;
+        ctx.fillStyle = isCurrent ? "#ffd95a" : "#ffffff";
+        ctx.fillText(word, cursorX, 1027);
+        cursorX += ctx.measureText(word + " ").width;
+    });
 
     ctx.restore();
 }
@@ -533,127 +738,66 @@ function updateCharacters() {
         Math.sin(t * 3.1 + 1) > 0.985 ? 1 : 0;
 }
 
-function drawStory() {
-    updateCharacters();
-
-    drawBackground();
-
-    // Scene 1: Introduction
-    if (state.time < 5) {
-        drawTitle();
-
-        drawCharacter(
-            state.characterA,
-            COLORS.shirtA,
-            "ALEX"
-        );
-
-        drawCharacter(
-            state.characterB,
-            COLORS.shirtB,
-            "SAM"
-        );
-
-        drawCaption("Two friends found something strange.");
-    }
-
-    // Scene 2: The discovery
-    else if (state.time < 11) {
-        drawCharacter(state.characterA, COLORS.shirtA, "ALEX");
-        drawCharacter(state.characterB, COLORS.shirtB, "SAM");
-
-        roundedRect(300, 610, 120, 95, 15, "#e6b84c");
-        roundedRect(325, 630, 70, 55, 8, "#273d56");
-        ellipse(360, 657, 8, 8, "#ffffff");
-
-        drawSpeechBubble(
-            "What does this button do?",
-            475,
-            490
-        );
-
-        drawCaption("They discover a mysterious button.");
-    }
-
-    // Scene 3: The warning
-    else if (state.time < 17) {
-        drawCharacter(state.characterA, COLORS.shirtA, "ALEX");
-        drawCharacter(state.characterB, COLORS.shirtB, "SAM");
-
-        roundedRect(300, 610, 120, 95, 15, "#e6b84c");
-        roundedRect(325, 630, 70, 55, 8, "#273d56");
-
-        drawSpeechBubble(
-            "Don't press it!",
-            245,
-            490
-        );
-
-        drawCaption("But Sam has another idea...");
-    }
-
-    // Scene 4: The surprise
-    else if (state.time < 24) {
-        drawCharacter(state.characterA, COLORS.shirtA, "ALEX");
-        drawCharacter(state.characterB, COLORS.shirtB, "SAM");
-
-        roundedRect(300, 610, 120, 95, 15, "#e6b84c");
-        roundedRect(325, 630, 70, 55, 8, "#ff4b3e");
-
-        // Shock effect
-        const pulse = 1 + Math.sin(state.time * 12) * 0.12;
-
-        ctx.save();
-        ctx.translate(360, 657);
-        ctx.scale(pulse, pulse);
-        ellipse(0, 0, 18, 18, "#ffdf54");
-        ctx.restore();
-
-        drawSpeechBubble(
-            "I pressed it!",
-            470,
-            480
-        );
-
-        drawCaption("Something unexpected happens!");
-    }
-
-    // Scene 5: Ending
-    else {
-        drawCharacter(state.characterA, COLORS.shirtA, "ALEX");
-        drawCharacter(state.characterB, COLORS.shirtB, "SAM");
-
-        roundedRect(300, 610, 120, 95, 15, "#e6b84c");
-        roundedRect(325, 630, 70, 55, 8, "#30b66a");
-
-        drawSpeechBubble(
-            "It was just the light switch!",
-            360,
-            480
-        );
-
-        drawCaption("Sometimes curiosity is dangerous!");
-    }
-
-    // Scene number
-    const sceneNumber =
-        state.time < 5 ? 1 :
-        state.time < 11 ? 2 :
-        state.time < 17 ? 3 :
-        state.time < 24 ? 4 : 5;
-
-    sceneInfo.textContent =
-        `Scene ${sceneNumber} — ${
-            ["Introduction", "Discovery", "Warning", "Surprise", "Ending"][sceneNumber - 1]
-        }`;
-}
-
 /* =========================================================
    RENDER LOOP
 ========================================================= */
 
+function updateCamera() {
+    const current = getSceneAtTime(state.time);
+    const scene = current.scene;
+    const span = Math.max(0.001, current.end - current.start);
+    const progress = clamp((state.time - current.start) / span, 0, 1);
+    const target = clamp(Number(scene.cameraZoom) || 1, 1, 1.6);
+
+    state.cameraZoom = 1 + (target - 1) * easeInOut(progress);
+    state.cameraX = 0;
+}
+
+function drawSafeZones() {
+    if (!safeZonesInput.checked) return;
+
+    ctx.save();
+
+    const top = HEIGHT * (100 / 1920);
+    const bottom = HEIGHT * (250 / 1920);
+
+    ctx.fillStyle = "#ff3b5c22";
+    ctx.fillRect(0, 0, WIDTH, top);
+    ctx.fillRect(0, HEIGHT - bottom, WIDTH, bottom);
+
+    ctx.setLineDash([10, 8]);
+    ctx.strokeStyle = "#ff3b5c99";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, top);
+    ctx.lineTo(WIDTH, top);
+    ctx.moveTo(0, HEIGHT - bottom);
+    ctx.lineTo(WIDTH, HEIGHT - bottom);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    text("REEL UI SAFE ZONE", WIDTH / 2, top / 2, 15, "#ffffffaa");
+    text("CAPTION / UI SAFE ZONE", WIDTH / 2, HEIGHT - bottom / 2, 15, "#ffffffaa");
+
+    ctx.restore();
+}
+
+function drawSceneFade(progress) {
+    const edge = Math.min(progress, 1 - progress);
+    const alpha = 1 - clamp(edge / 0.08, 0, 1);
+
+    if (alpha <= 0) return;
+
+    ctx.save();
+    ctx.fillStyle = "rgba(10, 14, 22, " + (alpha * 0.9) + ")";
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    ctx.restore();
+}
+
 function render() {
     ctx.clearRect(0, 0, WIDTH, HEIGHT);
+
+    updateCamera();
 
     ctx.save();
 
@@ -672,22 +816,9 @@ function render() {
 
     ctx.restore();
 
+    drawSafeZones();
+
     updateInterface();
-}
-
-function updateInterface() {
-    const current = Math.floor(state.time);
-    const minutes = String(Math.floor(current / 60)).padStart(2, "0");
-    const seconds = String(current % 60).padStart(2, "0");
-
-    timeDisplay.textContent =
-        `${minutes}:${seconds} / 00:30`;
-
-    timelineInput.value = state.time;
-
-    statusDisplay.textContent =
-        state.exporting ? "EXPORTING" :
-        state.playing ? "PLAYING" : "READY";
 }
 
 /* =========================================================
@@ -882,11 +1013,9 @@ resetBtn.addEventListener("click", reset);
 exportBtn.addEventListener("click", exportVideo);
 
 timelineInput.addEventListener("input", event => {
+    state.time = clamp(Number(event.target.value), 0, DURATION);
+
     pause();
-
-    state.time = Number(event.target.value);
-
-    render();
 });
 
 /* =========================================================
@@ -973,13 +1102,17 @@ function loadScenes() {
                 id: scene.id || "scene-" + index,
                 duration: clamp(Number(scene.duration) || 5, 1, 120),
                 charAX: clamp(Number(scene.charAX) || 245, 50, 670),
-                charBX: clamp(Number(scene.charBX) || 485, 50, 670)
+                charBX: clamp(Number(scene.charBX) || 485, 50, 670),
+                cameraZoom: clamp(Number(scene.cameraZoom) || 1, 1, 1.6)
             }));
         }
     } catch (error) {
         console.warn("Could not load saved scenes:", error);
     }
-    return DEFAULT_SCENES.map(scene => ({ ...scene }));
+    return DEFAULT_SCENES.map(scene => ({
+        ...scene,
+        cameraZoom: clamp(Number(scene.cameraZoom) || 1, 1, 1.6)
+    }));
 }
 
 let scenes = loadScenes();
@@ -997,6 +1130,7 @@ const sceneEditorElements = {
     showB: document.getElementById("sceneShowBInput"),
     charAX: document.getElementById("sceneCharAXInput"),
     charBX: document.getElementById("sceneCharBXInput"),
+    cameraZoom: document.getElementById("sceneCameraInput"),
     status: document.getElementById("sceneEditorStatus"),
     total: document.getElementById("totalDurationDisplay"),
     add: document.getElementById("addSceneBtn"),
@@ -1061,6 +1195,7 @@ function syncSceneEditor() {
     sceneEditorElements.showB.checked = scene.showB;
     sceneEditorElements.charAX.value = scene.charAX;
     sceneEditorElements.charBX.value = scene.charBX;
+    sceneEditorElements.cameraZoom.value = scene.cameraZoom ?? 1;
 
     sceneEditorElements.remove.disabled = scenes.length <= 1;
     sceneEditorElements.up.disabled = selectedSceneIndex === 0;
@@ -1083,6 +1218,11 @@ function updateSelectedScene(field, value) {
         sceneEditorElements[field].value = value;
     }
 
+    if (field === "cameraZoom") {
+        value = clamp(Number(value) || 1, 1, 1.6);
+        sceneEditorElements.cameraZoom.value = value;
+    }
+
     scene[field] = value;
 
     recalculateDuration();
@@ -1102,6 +1242,7 @@ sceneEditorElements.showA.addEventListener("change", event => updateSelectedScen
 sceneEditorElements.showB.addEventListener("change", event => updateSelectedScene("showB", event.target.checked));
 sceneEditorElements.charAX.addEventListener("change", event => updateSelectedScene("charAX", event.target.value));
 sceneEditorElements.charBX.addEventListener("change", event => updateSelectedScene("charBX", event.target.value));
+sceneEditorElements.cameraZoom.addEventListener("change", event => updateSelectedScene("cameraZoom", event.target.value));
 
 sceneEditorElements.add.addEventListener("click", () => {
     const source = scenes[selectedSceneIndex] || DEFAULT_SCENES[0];
@@ -1197,8 +1338,8 @@ function drawStory() {
     const characterA = { ...state.characterA, x: scene.charAX, y: 880 };
     const characterB = { ...state.characterB, x: scene.charBX, y: 880 };
 
-    if (scene.showA) drawCharacter(characterA, COLORS.shirtA, "ALEX");
-    if (scene.showB) drawCharacter(characterB, COLORS.shirtB, "SAM");
+    if (scene.showA) drawCharacter(characterA, getCastDesign("a"), "ALEX");
+    if (scene.showB) drawCharacter(characterB, getCastDesign("b"), "SAM");
 
     drawSceneProp(scene.prop);
 
@@ -1208,11 +1349,13 @@ function drawStory() {
     }
 
     if (scene.caption && scene.caption.trim()) {
-        drawCaption(scene.caption);
+        drawCaption(scene.caption, sceneProgress(current.start, current.end));
     }
 
     roundedRect(55, 90, 610, 75, 18, "#172538cc");
     text(scene.title.toUpperCase(), 360, 137, 30, "#ffffff");
+
+    drawSceneFade(sceneProgress(current.start, current.end));
 
     sceneInfo.textContent =
         "Scene " + (current.index + 1) + " of " + scenes.length + " — " + scene.title +

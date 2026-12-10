@@ -12,7 +12,12 @@ Procedural cartoon story production in the browser, built for short vertical
 - Live 720x1280 story preview with play / pause / reset and a scrubbable timeline
 - Scene-based timeline editor (add, delete, reorder, edit scenes)
 - Per-scene settings: title, duration, dialogue, caption, background,
-  story prop, character visibility and horizontal positions
+  story prop, character visibility, horizontal positions and camera zoom
+- Character cast: assign characters saved in the Character Builder to
+  Character A / Character B (colors, hairstyle and expression carry over)
+- Kinetic word-by-word captions with current-word highlight
+- Reel UI safe-zone guides for the preview
+- Scene fades and animated camera zoom per scene
 - Environment presets (countryside, village, city, forest, park, room) with
   configurable sky and ground colors
 - Scene and environment settings persist in `localStorage`
@@ -64,5 +69,6 @@ The app stores its state in the browser's `localStorage`:
 | `VECTOR_ENGINE_ENVIRONMENT_V1` | Environment preset and colors |
 | `VECTOR_ENGINE_SCENES_V1` | Scene timeline data |
 | `VECTOR_ENGINE_CHARACTERS_V1` | Saved characters from the Character Builder |
+| `VECTOR_ENGINE_CAST_V1` | Character A / Character B cast assignment |
 
 Clearing browser site data resets the project to its defaults.

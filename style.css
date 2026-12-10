@@ -204,6 +204,18 @@ button.primary:hover {
     border-top: 1px solid #30394a;
 }
 
+.settings-panel label.inline-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.settings-panel label.inline-check input {
+    width: auto;
+    min-height: auto;
+}
+
 #sceneInfo,
 #exportStatus {
     padding: 12px;

@@ -85,6 +85,25 @@
                 <label for="environmentGround">Ground Colour</label>
                 <input id="environmentGround" type="color" value="#7bbd59">
 
+                <hr>
+
+                <h2>CHARACTER CAST</h2>
+
+                <label for="castAInput">Character A</label>
+                <select id="castAInput" class="setting-value">
+                    <option value="">Default - Alex</option>
+                </select>
+
+                <label for="castBInput">Character B</label>
+                <select id="castBInput" class="setting-value">
+                    <option value="">Default - Sam</option>
+                </select>
+
+                <label class="inline-check">
+                    <input id="safeZonesInput" type="checkbox">
+                    Show reel safe zones
+                </label>
+
                 <label>Resolution</label>
                 <div class="setting-value">
                     720 × 1280
@@ -168,6 +187,9 @@
 
                         <label for="sceneCharBXInput">Character B horizontal position (0–720)</label>
                         <input id="sceneCharBXInput" type="number" min="50" max="670" value="485">
+
+                        <label for="sceneCameraInput">Camera zoom (1 = none)</label>
+                        <input id="sceneCameraInput" type="number" min="1" max="1.6" step="0.05" value="1">
                     </div>
 
                     <p id="sceneEditorStatus" class="scene-editor-status">Scene editor ready.</p>
