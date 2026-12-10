@@ -31,7 +31,7 @@
                 <span class="menu-brand">VECTOR</span>
                 <span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Modify</span><span>Control</span><span>Help</span>
             </div>
-            <div class="menu-project">2D VECTOR ENGINE <span>●</span> THE WRONG BUTTON</div>
+            <div class="menu-project">2D VECTOR ENGINE <span>●</span> THE LITTLE LIGHT</div>
         </nav>
 
         <main class="workspace">
@@ -106,12 +106,12 @@
 
                 <label>Story title</label>
                 <div class="setting-value">
-                    THE WRONG BUTTON
+                    THE LITTLE LIGHT
                 </div>
 
                 <label>Animation engine</label>
                 <div class="setting-value">
-                    Canvas 2D + GSAP
+                    Canvas 2D + WebAudio
                 </div>
 
                 <label for="environmentPreset">Environment</label>
@@ -123,6 +123,7 @@
                     <option value="park">Park</option>
                     <option value="room">Room</option>
                     <option value="pastel">Pastel Dream</option>
+                    <option value="twilight">Twilight</option>
                 </select>
 
                 <label for="environmentSky">Sky / Wall Colour</label>
@@ -137,17 +138,32 @@
 
                 <label for="castAInput">Character A</label>
                 <select id="castAInput" class="setting-value">
-                    <option value="">Default - Alex</option>
+                    <option value="">Default - Maya</option>
                 </select>
 
                 <label for="castBInput">Character B</label>
                 <select id="castBInput" class="setting-value">
-                    <option value="">Default - Sam</option>
+                    <option value="">Default - Luna</option>
                 </select>
 
                 <label class="inline-check">
                     <input id="safeZonesInput" type="checkbox">
                     Show reel safe zones
+                </label>
+
+                <hr>
+
+                <h2>VOICE OVER</h2>
+
+                <label for="voiceSelect">Voice</label>
+                <select id="voiceSelect" class="setting-value"></select>
+
+                <label for="voiceRate">Speed: <span id="voiceRateValue">1.0x</span></label>
+                <input id="voiceRate" type="range" min="0.6" max="1.6" step="0.05" value="1">
+
+                <label class="inline-check">
+                    <input id="autoVoiceInput" type="checkbox" checked>
+                    Speak voice over on scene start
                 </label>
 
                 <label>Resolution</label>
@@ -162,7 +178,7 @@
 
                 <label>Duration</label>
                 <div class="setting-value">
-                    30 Seconds
+                    From scene durations
                 </div>
 
                 <hr>
@@ -170,7 +186,7 @@
                 <h2>SCENE INFORMATION</h2>
 
                 <div id="sceneInfo">
-                    Scene 1 — The Question
+                    Scene 1 — The Fall
                 </div>
 
                 <div id="exportStatus">
@@ -214,6 +230,7 @@
                             <option value="park">Park</option>
                             <option value="room">Room</option>
                             <option value="pastel">Pastel Dream</option>
+                            <option value="twilight">Twilight</option>
                         </select>
 
                         <label for="scenePropInput">Story prop</label>
@@ -222,6 +239,7 @@
                             <option value="yellow">Yellow button</option>
                             <option value="red">Red button</option>
                             <option value="green">Green button</option>
+                            <option value="star">Little star</option>
                         </select>
 
                         <div class="scene-character-options">
@@ -248,6 +266,11 @@
                             <option value="pan-right">Pan right</option>
                             <option value="shake">Shake</option>
                         </select>
+
+                        <label for="sceneVoiceoverInput">Voice over</label>
+                        <input id="sceneVoiceoverInput" type="text" maxlength="160" placeholder="Narration spoken on scene start">
+
+                        <button id="speakSceneBtn" type="button">▶ SPEAK VOICE OVER</button>
                     </div>
 
                     <p id="sceneEditorStatus" class="scene-editor-status">Scene editor ready.</p>

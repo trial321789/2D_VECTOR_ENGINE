@@ -276,6 +276,91 @@ function drawEnvironmentPreset() {
         return true;
     }
 
+    if (preset === "twilight") {
+        const sky = ctx.createLinearGradient(0, 0, 0, HEIGHT);
+        sky.addColorStop(0, "#2b2a4a");
+        sky.addColorStop(0.4, "#5b4b7e");
+        sky.addColorStop(0.7, "#b87ea6");
+        sky.addColorStop(0.85, "#f2b5a8");
+        sky.addColorStop(1, "#ffd9a8");
+
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+        // Moon glow
+        const moonGlow = ctx.createRadialGradient(540, 220, 30, 540, 220, 190);
+        moonGlow.addColorStop(0, "#fff6d8cc");
+        moonGlow.addColorStop(1, "#fff6d800");
+        ctx.fillStyle = moonGlow;
+        ctx.fillRect(300, 0, 480, 460);
+
+        ellipse(540, 220, 60, 60, "#fff6d8");
+        ellipse(520, 205, 10, 8, "#f0e2b8");
+        ellipse(556, 240, 14, 10, "#f0e2b8");
+
+        // Twinkling stars
+        for (let i = 0; i < 60; i++) {
+            const seed = ((i * 89) % 97) / 97;
+            const x = (i * 131) % WIDTH;
+            const y = 30 + seed * 420;
+            const twinkle = 0.45 + 0.55 * Math.abs(Math.sin(state.time * (0.8 + seed) + i));
+
+            ctx.fillStyle = "rgba(255, 246, 216, " + twinkle + ")";
+            ctx.beginPath();
+            ctx.arc(x, y, 1.4 + (i % 3), 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Shooting star
+        const cycle = state.time % 7;
+
+        if (cycle < 0.8) {
+            const t = cycle / 0.8;
+            const x = 180 + t * 260;
+            const y = 120 + t * 130;
+            const alpha = Math.sin(t * Math.PI);
+
+            ctx.strokeStyle = "rgba(255, 246, 216, " + alpha + ")";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x - 60, y - 30);
+            ctx.stroke();
+        }
+
+        // Distant hills
+        ctx.fillStyle = "#4a3f68";
+        ctx.beginPath();
+        ctx.moveTo(0, 780);
+        ctx.quadraticCurveTo(220, 640, 420, 770);
+        ctx.quadraticCurveTo(600, 660, 720, 760);
+        ctx.lineTo(720, HEIGHT);
+        ctx.lineTo(0, HEIGHT);
+        ctx.fill();
+
+        // Ground
+        const twilightGround = ctx.createLinearGradient(0, 820, 0, HEIGHT);
+        twilightGround.addColorStop(0, "#3d3557");
+        twilightGround.addColorStop(1, "#2a2440");
+        ctx.fillStyle = twilightGround;
+        ctx.fillRect(0, 820, WIDTH, HEIGHT - 820);
+
+        // Fireflies
+        for (let i = 0; i < 16; i++) {
+            const seed = ((i * 71) % 89) / 89;
+            const x = ((i * 157) % WIDTH) + Math.sin(state.time * 0.4 + i) * 26;
+            const y = 830 + ((seed * 380 + state.time * 12 * (0.5 + seed)) % 380);
+            const glow = 0.3 + 0.7 * Math.abs(Math.sin(state.time * 1.5 + i));
+
+            ctx.fillStyle = "rgba(255, 230, 140, " + (glow * 0.8) + ")";
+            ctx.beginPath();
+            ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        return true;
+    }
+
     ctx.fillStyle = skyColor;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
@@ -463,22 +548,22 @@ const CAST_STORAGE_KEY = "VECTOR_ENGINE_CAST_V1";
 
 const DEFAULT_DESIGNS = {
     a: {
-        skin: COLORS.skin,
-        hair: "#382a27",
-        hairStyle: "short",
-        shirt: COLORS.shirtA,
-        pants: "#263448",
-        eye: "#273341",
+        skin: "#f6d3b8",
+        hair: "#5a3b4a",
+        hairStyle: "long",
+        shirt: "#ff9fc4",
+        pants: "#6a5a8e",
+        eye: "#3a2b3f",
         expression: "happy"
     },
     b: {
-        skin: COLORS.skin,
-        hair: "#2c211d",
-        hairStyle: "spiky",
-        shirt: COLORS.shirtB,
-        pants: "#303b59",
-        eye: "#273341",
-        expression: "happy"
+        skin: "#e8b48f",
+        hair: "#2c2136",
+        hairStyle: "short",
+        shirt: "#8fd3e8",
+        pants: "#4a5a7a",
+        eye: "#2b2b3f",
+        expression: "surprised"
     }
 };
 
@@ -732,6 +817,135 @@ function setSoundEnabled(enabled) {
 
 soundBtn.addEventListener("click", () => {
     setSoundEnabled(!audioState.enabled);
+});
+
+/* =========================================================
+   VOICE OVER (WEB SPEECH)
+========================================================= */
+
+const VOICE_STORAGE_KEY = "VECTOR_ENGINE_VOICE_V1";
+
+const voiceSelect = document.getElementById("voiceSelect");
+const voiceRate = document.getElementById("voiceRate");
+const voiceRateValue = document.getElementById("voiceRateValue");
+const autoVoiceInput = document.getElementById("autoVoiceInput");
+
+const voiceState = {
+    voices: [],
+    voiceURI: "",
+    rate: 1,
+    auto: true
+};
+
+function loadVoiceSettings() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(VOICE_STORAGE_KEY));
+        if (saved && typeof saved === "object") {
+            voiceState.voiceURI = typeof saved.voiceURI === "string" ? saved.voiceURI : "";
+            voiceState.rate = clamp(Number(saved.rate) || 1, 0.6, 1.6);
+            voiceState.auto = saved.auto !== false;
+        }
+    } catch (error) {
+        console.warn("Could not load voice settings:", error);
+    }
+}
+
+function saveVoiceSettings() {
+    try {
+        localStorage.setItem(VOICE_STORAGE_KEY, JSON.stringify({
+            voiceURI: voiceState.voiceURI,
+            rate: voiceState.rate,
+            auto: voiceState.auto
+        }));
+    } catch (error) {
+        console.warn("Could not save voice settings:", error);
+    }
+}
+
+function refreshVoices() {
+    if (!("speechSynthesis" in window)) return;
+
+    voiceState.voices = window.speechSynthesis.getVoices();
+
+    voiceSelect.innerHTML = "";
+
+    if (!voiceState.voices.length) {
+        const option = document.createElement("option");
+        option.value = "";
+        option.textContent = "No voices available";
+        voiceSelect.appendChild(option);
+        return;
+    }
+
+    voiceState.voices.forEach(voice => {
+        const option = document.createElement("option");
+        option.value = voice.voiceURI;
+        option.textContent = voice.name + (voice.lang ? " (" + voice.lang + ")" : "");
+        voiceSelect.appendChild(option);
+    });
+
+    if (!voiceState.voices.some(voice => voice.voiceURI === voiceState.voiceURI)) {
+        voiceState.voiceURI = voiceState.voices[0].voiceURI;
+    }
+
+    voiceSelect.value = voiceState.voiceURI;
+}
+
+function speak(text, force = false) {
+    if (!("speechSynthesis" in window) || !text || !text.trim()) return;
+    if (!force && !voiceState.auto) return;
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    const voice = voiceState.voices.find(item => item.voiceURI === voiceState.voiceURI);
+
+    if (voice) utterance.voice = voice;
+
+    utterance.rate = voiceState.rate;
+    utterance.pitch = 1.05;
+
+    window.speechSynthesis.speak(utterance);
+}
+
+function stopSpeaking() {
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+    }
+}
+
+loadVoiceSettings();
+
+voiceRate.value = voiceState.rate;
+voiceRateValue.textContent = voiceState.rate.toFixed(2) + "x";
+autoVoiceInput.checked = voiceState.auto;
+
+if ("speechSynthesis" in window) {
+    refreshVoices();
+    if (typeof window.speechSynthesis.addEventListener === "function") {
+        window.speechSynthesis.addEventListener("voiceschanged", refreshVoices);
+    }
+}
+
+voiceSelect.addEventListener("change", () => {
+    voiceState.voiceURI = voiceSelect.value;
+    saveVoiceSettings();
+});
+
+voiceRate.addEventListener("input", () => {
+    voiceState.rate = clamp(Number(voiceRate.value) || 1, 0.6, 1.6);
+    voiceRateValue.textContent = voiceState.rate.toFixed(2) + "x";
+    saveVoiceSettings();
+});
+
+autoVoiceInput.addEventListener("change", () => {
+    voiceState.auto = autoVoiceInput.checked;
+    saveVoiceSettings();
+});
+
+document.getElementById("speakSceneBtn").addEventListener("click", () => {
+    const scene = scenes[selectedSceneIndex];
+    if (!scene) return;
+    stopSpeaking();
+    speak(scene.voiceover || scene.dialogue, true);
 });
 
 /* =========================================================
@@ -1196,6 +1410,7 @@ function pause() {
     state.playing = false;
     state.lastFrame = 0;
 
+    stopSpeaking();
     stopAmbient();
 
     render();
@@ -1352,73 +1567,88 @@ timelineInput.addEventListener("input", event => {
    STAGE 5 - TIMELINE AND SCENE EDITOR
 ========================================================= */
 
-const SCENE_STORAGE_KEY = "VECTOR_ENGINE_SCENES_V1";
+const SCENE_STORAGE_KEY = "VECTOR_ENGINE_SCENES_V2";
 
 const DEFAULT_SCENES = [
     {
         id: "scene-1",
-        title: "Introduction",
+        title: "The Fall",
         duration: 5,
         dialogue: "",
-        caption: "Two friends found something strange.",
-        environment: "current",
+        caption: "Something fell from the sky...",
+        voiceover: "Something fell from the sky.",
+        environment: "twilight",
         prop: "none",
         showA: true,
-        showB: true,
-        charAX: 245,
-        charBX: 485
+        showB: false,
+        charAX: 300,
+        charBX: 520,
+        cameraZoom: 1.12,
+        cameraMotion: "push-in"
     },
     {
         id: "scene-2",
-        title: "Discovery",
+        title: "The Finding",
         duration: 6,
-        dialogue: "What does this button do?",
-        caption: "They discover a mysterious button.",
-        environment: "current",
-        prop: "yellow",
+        dialogue: "Are you lost, little one?",
+        caption: "",
+        voiceover: "In the tall grass, a tiny light was waiting.",
+        environment: "twilight",
+        prop: "star",
         showA: true,
-        showB: true,
-        charAX: 245,
-        charBX: 485
+        showB: false,
+        charAX: 230,
+        charBX: 520,
+        cameraZoom: 1.2,
+        cameraMotion: "push-in"
     },
     {
         id: "scene-3",
-        title: "Warning",
+        title: "The Grip",
         duration: 6,
-        dialogue: "Don't press it!",
-        caption: "But Sam has another idea...",
-        environment: "current",
-        prop: "yellow",
+        dialogue: "It's mine! Keep it!",
+        caption: "",
+        voiceover: "Her friend said: keep it. But the more she held on, the dimmer it glowed.",
+        environment: "twilight",
+        prop: "star",
         showA: true,
         showB: true,
         charAX: 245,
-        charBX: 485
+        charBX: 485,
+        cameraZoom: 1.28,
+        cameraMotion: "shake"
     },
     {
         id: "scene-4",
-        title: "Surprise",
-        duration: 7,
-        dialogue: "I pressed it!",
-        caption: "Something unexpected happens!",
-        environment: "current",
-        prop: "red",
+        title: "The Choice",
+        duration: 6,
+        dialogue: "You belong up there, don't you?",
+        caption: "",
+        voiceover: "She looked up... and finally understood.",
+        environment: "twilight",
+        prop: "star",
         showA: true,
-        showB: true,
-        charAX: 245,
-        charBX: 485
+        showB: false,
+        charAX: 280,
+        charBX: 520,
+        cameraZoom: 1.22,
+        cameraMotion: "pan-left"
     },
     {
         id: "scene-5",
-        title: "Ending",
-        duration: 6,
-        dialogue: "It was just the light switch!",
-        caption: "Sometimes curiosity is dangerous!",
-        environment: "current",
-        prop: "green",
+        title: "The Sky",
+        duration: 8,
+        dialogue: "",
+        caption: "So she let go... and the whole sky lit up.",
+        voiceover: "So she let go... and the whole sky lit up.",
+        environment: "twilight",
+        prop: "star",
         showA: true,
         showB: true,
         charAX: 245,
-        charBX: 485
+        charBX: 485,
+        cameraZoom: 1.35,
+        cameraMotion: "pull-out"
     }
 ];
 
@@ -1434,7 +1664,8 @@ function loadScenes() {
                 charAX: clamp(Number(scene.charAX) || 245, 50, 670),
                 charBX: clamp(Number(scene.charBX) || 485, 50, 670),
                 cameraZoom: clamp(Number(scene.cameraZoom) || 1, 1, 1.6),
-                cameraMotion: typeof scene.cameraMotion === "string" ? scene.cameraMotion : "auto"
+                cameraMotion: typeof scene.cameraMotion === "string" ? scene.cameraMotion : "auto",
+                voiceover: typeof scene.voiceover === "string" ? scene.voiceover : ""
             }));
         }
     } catch (error) {
@@ -1463,6 +1694,7 @@ const sceneEditorElements = {
     charBX: document.getElementById("sceneCharBXInput"),
     cameraZoom: document.getElementById("sceneCameraInput"),
     cameraMotion: document.getElementById("sceneCameraMotionInput"),
+    voiceover: document.getElementById("sceneVoiceoverInput"),
     status: document.getElementById("sceneEditorStatus"),
     total: document.getElementById("totalDurationDisplay"),
     add: document.getElementById("addSceneBtn"),
@@ -1647,6 +1879,7 @@ function syncSceneEditor() {
     sceneEditorElements.charBX.value = scene.charBX;
     sceneEditorElements.cameraZoom.value = scene.cameraZoom ?? 1;
     sceneEditorElements.cameraMotion.value = scene.cameraMotion || "auto";
+    sceneEditorElements.voiceover.value = scene.voiceover || "";
 
     sceneEditorElements.remove.disabled = scenes.length <= 1;
     sceneEditorElements.up.disabled = selectedSceneIndex === 0;
@@ -1695,6 +1928,7 @@ sceneEditorElements.charAX.addEventListener("change", event => updateSelectedSce
 sceneEditorElements.charBX.addEventListener("change", event => updateSelectedScene("charBX", event.target.value));
 sceneEditorElements.cameraZoom.addEventListener("change", event => updateSelectedScene("cameraZoom", event.target.value));
 sceneEditorElements.cameraMotion.addEventListener("change", event => updateSelectedScene("cameraMotion", event.target.value));
+sceneEditorElements.voiceover.addEventListener("input", event => updateSelectedScene("voiceover", event.target.value));
 
 sceneEditorElements.add.addEventListener("click", () => {
     const source = scenes[selectedSceneIndex] || DEFAULT_SCENES[0];
@@ -1764,8 +1998,60 @@ function getSceneAtTime(time) {
     return { scene: scenes[0], index: 0, start: 0, end: scenes[0].duration };
 }
 
+function starPath(x, y, spikes, outerRadius, innerRadius) {
+    ctx.beginPath();
+
+    for (let i = 0; i < spikes * 2; i++) {
+        const radius = i % 2 === 0 ? outerRadius : innerRadius;
+        const angle = (i * Math.PI) / spikes - Math.PI / 2;
+        const px = x + Math.cos(angle) * radius;
+        const py = y + Math.sin(angle) * radius;
+
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+    }
+
+    ctx.closePath();
+}
+
+function drawStarProp() {
+    const pulse = 0.5 + 0.5 * Math.sin(state.time * 2.2);
+    const radius = 66 + pulse * 10;
+
+    const glow = ctx.createRadialGradient(360, 690, 8, 360, 690, radius * 2.4);
+    glow.addColorStop(0, "#fff6c9");
+    glow.addColorStop(0.35, "#ffd95a88");
+    glow.addColorStop(1, "#ffd95a00");
+    ctx.fillStyle = glow;
+    ctx.fillRect(360 - radius * 2.4, 690 - radius * 2.4, radius * 4.8, radius * 4.8);
+
+    starPath(360, 690, 5, 30 + pulse * 4, 14 + pulse * 2);
+    ctx.fillStyle = "#fff3b0";
+    ctx.fill();
+    ctx.strokeStyle = "#e8b53a";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    for (let i = 0; i < 10; i++) {
+        const angle = i * 0.7 + state.time * 0.8;
+        const distance = 52 + Math.sin(state.time * 2 + i) * 16;
+        const x = 360 + Math.cos(angle) * distance;
+        const y = 690 + Math.sin(angle) * distance * 0.7;
+
+        ctx.fillStyle = "#fff6c9cc";
+        ctx.beginPath();
+        ctx.arc(x, y, 2 + (i % 3) * 1.2, 0, Math.PI * 2);
+        ctx.fill();
+    }
+}
+
 function drawSceneProp(prop) {
     if (!prop || prop === "none") return;
+
+    if (prop === "star") {
+        drawStarProp();
+        return;
+    }
 
     const buttonColor = prop === "red" ? "#ff4b3e" : prop === "green" ? "#30b66a" : "#273d56";
     const glowColor = prop === "red" ? "#ff4b3e" : prop === "green" ? "#30b66a" : "#ffd95a";
@@ -1816,9 +2102,15 @@ function drawStory() {
 
     if (state.playing && current.index !== lastSfxSceneIndex) {
         playSceneSfx(scene);
+        speak(scene.voiceover);
     }
 
     lastSfxSceneIndex = current.index;
+
+    if (current.index !== selectedSceneIndex && scenes[current.index]) {
+        selectedSceneIndex = current.index;
+        syncSceneEditor();
+    }
 
     if (scene.environment && scene.environment !== "current") {
         environment.preset = scene.environment;
@@ -1830,12 +2122,12 @@ function drawStory() {
     const characterA = { ...state.characterA, x: scene.charAX, y: 880 };
     const characterB = { ...state.characterB, x: scene.charBX, y: 880 };
 
-    if (scene.showA) drawCharacter(characterA, getCastDesign("a"), "ALEX");
-    if (scene.showB) drawCharacter(characterB, getCastDesign("b"), "SAM");
+    if (scene.showA) drawCharacter(characterA, getCastDesign("a"), "MAYA");
+    if (scene.showB) drawCharacter(characterB, getCastDesign("b"), "LUNA");
 
     drawSceneProp(scene.prop);
 
-    if (scene.prop === "red") {
+    if (scene.prop === "red" || (scene.prop === "star" && current.index === scenes.length - 1)) {
         drawConfetti(progress);
     }
 

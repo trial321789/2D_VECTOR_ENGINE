@@ -17,9 +17,9 @@ Procedural cartoon story production in the browser, built for short vertical
 - Visual polish: outlined characters with walk bounce, hairstyles and
   expressions, pop-in speech bubbles, prop glow, confetti and vignette
 - Scene-based timeline editor (add, delete, reorder, edit scenes)
-- Per-scene settings: title, duration, dialogue, caption, background,
-  story prop, character visibility, horizontal positions, camera zoom and
-  camera motion
+- Per-scene settings: title, duration, dialogue, caption, voice over,
+  background, story prop, character visibility, horizontal positions,
+  camera zoom and camera motion
 - Character cast: assign characters saved in the Character Builder to
   Character A / Character B (colors, hairstyle and expression carry over)
 - Kinetic word-by-word captions with current-word highlight
@@ -27,7 +27,10 @@ Procedural cartoon story production in the browser, built for short vertical
 - Hard cuts between scenes with animated camera work per scene
 - Procedural audio: synthesized ambient pad plus per-scene sound effects
   (toggle with the SOUND button; no audio files needed)
-- Pastel Dream environment preset with drifting bokeh and soft gradients
+- Voice over through the Web Speech API: pick a system voice and speed,
+  auto-spoken on scene start or with the SPEAK button
+- Pastel Dream and Twilight environment presets with drifting bokeh,
+  twinkling stars, fireflies and soft gradients
 - Environment presets (countryside, village, city, forest, park, room,
   pastel) with configurable sky and ground colors
 - Scene and environment settings persist in `localStorage`
@@ -77,8 +80,9 @@ The app stores its state in the browser's `localStorage`:
 | Key | Contents |
 | --- | --- |
 | `VECTOR_ENGINE_ENVIRONMENT_V1` | Environment preset and colors |
-| `VECTOR_ENGINE_SCENES_V1` | Scene timeline data |
+| `VECTOR_ENGINE_SCENES_V2` | Scene timeline data |
 | `VECTOR_ENGINE_CHARACTERS_V1` | Saved characters from the Character Builder |
 | `VECTOR_ENGINE_CAST_V1` | Character A / Character B cast assignment |
+| `VECTOR_ENGINE_VOICE_V1` | Voice over voice, speed and auto-speak setting |
 
 Clearing browser site data resets the project to its defaults.
