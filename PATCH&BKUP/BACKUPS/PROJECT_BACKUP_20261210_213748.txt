@@ -1,0 +1,3319 @@
+===========================================================================
+2D VECTOR ENGINE - COMPLETE PROJECT BACKUP
+Backup Date: 2026-12-10 21:37:48.753042
+Project: C:\Users\MADHAN\Documents\PROJECTS\2D_VECTOR_ENGINE
+Total Files: 6
+===========================================================================
+
+
+===========================================================================
+FILE 1: character-builder.css
+===========================================================================
+
+
+/* =========================================
+   2D VECTOR ENGINE
+   CHARACTER BUILDER - STYLESHEET
+========================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --background: #101522;
+    --panel: #1a2233;
+    --panel-light: #222d42;
+    --border: #35425a;
+    --text: #f2f5fa;
+    --muted: #9ba9bd;
+    --primary: #4285f4;
+    --primary-hover: #2f70d8;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* TOP HEADER */
+
+.topbar {
+    min-height: 85px;
+    padding: 18px 30px;
+    background: #171e2c;
+    border-bottom: 1px solid var(--border);
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.topbar h1 {
+    font-size: 25px;
+    margin-bottom: 5px;
+}
+
+.topbar p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.back-button {
+    display: inline-block;
+    padding: 11px 16px;
+    border-radius: 7px;
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.back-button:hover {
+    background: #303e56;
+}
+
+/* MAIN WORKSPACE */
+
+.workspace {
+    width: 100%;
+    max-width: 1450px;
+    margin: auto;
+    padding: 25px;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.8fr);
+    gap: 22px;
+}
+
+/* PANELS */
+
+.preview-panel,
+.editor-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    min-width: 0;
+}
+
+.panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.panel-heading h2,
+.editor-section h2 {
+    font-size: 17px;
+}
+
+#previewStatus {
+    color: #7ed6a2;
+    font-size: 12px;
+}
+
+/* CHARACTER PREVIEW */
+
+.character-stage {
+    width: 100%;
+    min-height: 580px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+
+    background:
+        linear-gradient(#263d57 1px, transparent 1px),
+        linear-gradient(90deg, #263d57 1px, transparent 1px),
+        #182536;
+
+    background-size: 30px 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+#characterPreview {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#characterPreview svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 550px;
+}
+
+/* PREVIEW BUTTONS */
+
+.preview-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+button {
+    border: 1px solid var(--border);
+    background: var(--panel-light);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 11px 15px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+button:hover {
+    background: #34445e;
+}
+
+.primary-button {
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.primary-button:hover {
+    background: var(--primary-hover);
+}
+
+/* EDITOR */
+
+.editor-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.editor-section {
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.editor-section:last-child {
+    border-bottom: none;
+}
+
+.editor-section h2 {
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    margin-top: 13px;
+    margin-bottom: 7px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+input,
+select {
+    width: 100%;
+    min-height: 39px;
+    padding: 8px 10px;
+
+    background: #111a29;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+
+    color: var(--text);
+    font-size: 13px;
+    outline: none;
+}
+
+input:focus,
+select:focus {
+    border-color: var(--primary);
+}
+
+input[type="color"] {
+    padding: 4px;
+    cursor: pointer;
+}
+
+/* EXPRESSION BUTTONS */
+
+.expression-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+}
+
+.expression-buttons button {
+    min-height: 40px;
+}
+
+/* SAVED CHARACTERS */
+
+#savedCharacters {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.empty-message {
+    color: var(--muted);
+    font-size: 12px;
+    padding: 10px 0;
+}
+
+.saved-character {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    padding: 11px;
+    background: #111a29;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+}
+
+.saved-character-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+}
+
+.saved-character-actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: 6px;
+}
+
+.saved-character-actions button {
+    padding: 7px 9px;
+    font-size: 11px;
+}
+
+.delete-button {
+    border-color: #8b4141;
+    color: #ffaaaa;
+}
+
+/* SELECTED EXPRESSION AND POSE */
+
+.expression-buttons button.selected-expression,
+.pose-buttons button.selected-pose {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+}
+
+.pose-buttons button {
+    min-height: 42px;
+}
+
+/* RESPONSIVE LAYOUT */
+
+@media (max-width: 850px) {
+    .workspace {
+        grid-template-columns: 1fr;
+        padding: 15px;
+    }
+
+    .character-stage {
+        min-height: 450px;
+    }
+}
+
+@media (max-width: 520px) {
+    .topbar {
+        padding: 15px;
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .preview-panel,
+    .editor-panel {
+        padding: 15px;
+    }
+
+    .preview-actions,
+    .animation-buttons {
+        flex-direction: column;
+    }
+
+    .character-stage {
+        min-height: 380px;
+    }
+}
+
+/* =========================================
+   CHARACTER ANIMATION SYSTEM
+========================================= */
+
+.animation-controls {
+    margin-top: 18px;
+    padding: 16px;
+    background: #111a29;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+}
+
+.animation-controls h3 {
+    font-size: 15px;
+    margin-bottom: 12px;
+}
+
+.animation-buttons {
+    display: flex;
+    gap: 9px;
+}
+
+.animation-buttons button {
+    flex: 1;
+}
+
+.character-svg {
+    overflow: visible;
+}
+
+.character-motion {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+}
+
+.character-svg.is-animating.pose-standing .character-motion {
+    animation: characterIdle calc(2.4s / var(--animation-speed, 1)) ease-in-out infinite;
+}
+
+.character-svg.is-animating.pose-sitting .character-motion {
+    animation: characterSitting calc(3s / var(--animation-speed, 1)) ease-in-out infinite;
+}
+
+.character-svg.is-animating.pose-walking .character-motion {
+    animation: characterWalk calc(0.65s / var(--animation-speed, 1)) ease-in-out infinite;
+}
+
+.character-svg.is-animating.pose-running .character-motion {
+    animation: characterRun calc(0.35s / var(--animation-speed, 1)) ease-in-out infinite;
+}
+
+@keyframes characterIdle {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-7px) rotate(-1deg); }
+}
+
+@keyframes characterSitting {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-3px) scale(1.01); }
+}
+
+@keyframes characterWalk {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-9px) rotate(2deg); }
+}
+
+@keyframes characterRun {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50% { transform: translateY(-15px) rotate(4deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .character-svg.is-animating .character-motion {
+        animation-duration: 3s !important;
+    }
+}
+
+===========================================================================
+FILE 2: character-builder.html
+===========================================================================
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2D Vector Engine - Character Builder</title>
+    <link rel="stylesheet" href="character-builder.css">
+</head>
+<body>
+
+    <header class="topbar">
+        <div>
+            <h1>Character Builder</h1>
+            <p>Create and save reusable cartoon characters</p>
+        </div>
+
+        <a href="index.html" class="back-button">
+            Back to Animation Engine
+        </a>
+    </header>
+
+    <main class="workspace">
+
+        <section class="preview-panel">
+            <div class="panel-heading">
+                <h2>Character Preview</h2>
+                <span id="previewStatus">Live Preview</span>
+            </div>
+
+            <div class="character-stage">
+                <div id="characterPreview"></div>
+            </div>
+
+            <div class="preview-actions">
+                <button id="resetButton">Reset Design</button>
+                <button id="saveButton" class="primary-button">
+                    Save Character
+                </button>
+            </div>
+
+            <div class="animation-controls">
+                <h3>Animation Preview</h3>
+                <div class="animation-buttons">
+                    <button id="animationPlayButton" class="primary-button">PLAY ANIMATION</button>
+                    <button id="animationStopButton">STOP ANIMATION</button>
+                </div>
+                <label for="animationSpeed">Animation Speed</label>
+                <select id="animationSpeed">
+                    <option value="0.5">0.5x - Slow</option>
+                    <option value="1" selected>1x - Normal</option>
+                    <option value="1.5">1.5x - Fast</option>
+                </select>
+            </div>
+        </section>
+
+        <section class="editor-panel">
+
+            <div class="editor-section">
+                <h2>Character Details</h2>
+
+                <label for="characterName">Character Name</label>
+                <input
+                    type="text"
+                    id="characterName"
+                    placeholder="Enter character name"
+                    value="Character 1"
+                >
+            </div>
+
+            <div class="editor-section">
+                <h2>Appearance</h2>
+
+                <label for="skinColor">Skin Color</label>
+                <select id="skinColor">
+                    <option value="#f2c6a0">Light</option>
+                    <option value="#d99a6c">Medium</option>
+                    <option value="#a96845">Brown</option>
+                    <option value="#75452f">Dark</option>
+                </select>
+
+                <label for="hairColor">Hair Color</label>
+                <input type="color" id="hairColor" value="#302018">
+
+                <label for="hairStyle">Hair Style</label>
+                <select id="hairStyle">
+                    <option value="short">Short</option>
+                    <option value="spiky">Spiky</option>
+                    <option value="long">Long</option>
+                    <option value="bald">Bald</option>
+                </select>
+
+                <label for="shirtColor">Shirt Color</label>
+                <input type="color" id="shirtColor" value="#2878c8">
+
+                <label for="pantsColor">Pants Color</label>
+                <input type="color" id="pantsColor" value="#303b59">
+
+                <label for="eyeColor">Eye Color</label>
+                <input type="color" id="eyeColor" value="#292929">
+            </div>
+
+            <div class="editor-section">
+                <h2>Body &amp; Pose</h2>
+
+                <label for="bodyType">Body Type</label>
+                <select id="bodyType">
+                    <option value="slim">Slim</option>
+                    <option value="average" selected>Average</option>
+                    <option value="stocky">Stocky</option>
+                </select>
+
+                <label>Character Pose</label>
+                <div class="expression-buttons pose-buttons">
+                    <button data-pose="standing">Standing</button>
+                    <button data-pose="walking">Walking</button>
+                    <button data-pose="running">Running</button>
+                    <button data-pose="sitting">Sitting</button>
+                </div>
+            </div>
+
+            <div class="editor-section">
+                <h2>Expression</h2>
+
+                <div class="expression-buttons">
+                    <button data-expression="happy">Happy</button>
+                    <button data-expression="sad">Sad</button>
+                    <button data-expression="angry">Angry</button>
+                    <button data-expression="surprised">Surprised</button>
+                </div>
+            </div>
+
+            <div class="editor-section">
+                <h2>Saved Characters</h2>
+                <div id="savedCharacters">
+                    <p class="empty-message">
+                        No saved characters yet.
+                    </p>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="character-builder.js"></script>
+</body>
+</html>
+
+===========================================================================
+FILE 3: character-builder.js
+===========================================================================
+
+
+/* =====================================================
+   2D VECTOR ENGINE
+   CHARACTER BUILDER
+   VERSION: 1.0
+===================================================== */
+
+"use strict";
+
+// ==========================================
+// 1. DEFAULT CHARACTER
+// ==========================================
+
+const DEFAULT_CHARACTER = {
+    id: null,
+    name: "Character 1",
+
+    skinColor: "#f2c6a0",
+    hairColor: "#302018",
+    hairStyle: "short",
+
+    shirtColor: "#2878c8",
+    pantsColor: "#303b59",
+    eyeColor: "#292929",
+
+    expression: "happy",
+    bodyType: "average",
+    pose: "standing"
+};
+
+let character = { ...DEFAULT_CHARACTER };
+
+// ==========================================
+// 2. ELEMENT REFERENCES
+// ==========================================
+
+const elements = {
+    preview: document.getElementById("characterPreview"),
+    name: document.getElementById("characterName"),
+
+    skin: document.getElementById("skinColor"),
+    hair: document.getElementById("hairColor"),
+    hairstyle: document.getElementById("hairStyle"),
+
+    shirt: document.getElementById("shirtColor"),
+    pants: document.getElementById("pantsColor"),
+    eyes: document.getElementById("eyeColor"),
+    bodyType: document.getElementById("bodyType"),
+    animationPlay: document.getElementById("animationPlayButton"),
+    animationStop: document.getElementById("animationStopButton"),
+    animationSpeed: document.getElementById("animationSpeed"),
+
+    save: document.getElementById("saveButton"),
+    reset: document.getElementById("resetButton"),
+
+    saved: document.getElementById("savedCharacters"),
+    status: document.getElementById("previewStatus")
+};
+
+// ==========================================
+// 3. STORAGE
+// ==========================================
+
+const STORAGE_KEY = "VECTOR_ENGINE_CHARACTERS_V1";
+
+function getSavedCharacters() {
+    try {
+        const data = localStorage.getItem(STORAGE_KEY);
+        const parsed = data ? JSON.parse(data) : [];
+
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+        console.error("Could not read saved characters:", error);
+        return [];
+    }
+}
+
+function saveCharactersToStorage(characters) {
+    try {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(characters)
+        );
+
+        return true;
+    } catch (error) {
+        console.error("Could not save characters:", error);
+
+        alert(
+            "Unable to save character. Browser storage may be full or unavailable."
+        );
+
+        return false;
+    }
+}
+
+// ==========================================
+// 4. SVG HELPERS
+// ==========================================
+
+let animationPlaying = false;
+let animationSpeed = 1;
+
+function svgElement(content) {
+    return `
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 400 600"
+            role="img"
+            aria-label="Cartoon character preview"
+            class="character-svg pose-${character.pose || "standing"} ${animationPlaying ? "is-animating" : ""}"
+            style="--animation-speed:${animationSpeed}"
+        >
+            <g class="character-motion">
+                ${content}
+            </g>
+        </svg>
+    `;
+}
+
+// ==========================================
+// 5. HAIRSTYLE GENERATOR
+// ==========================================
+
+function drawHair() {
+    const color = character.hairColor;
+
+    switch (character.hairStyle) {
+
+        case "short":
+            return `
+                <path
+                    d="M115 183
+                       Q112 85 200 82
+                       Q290 85 285 183
+                       Q260 132 200 133
+                       Q145 132 115 183 Z"
+                    fill="${color}"
+                />
+            `;
+
+        case "spiky":
+            return `
+                <path
+                    d="M112 184
+                       L120 125
+                       L145 146
+                       L160 91
+                       L185 133
+                       L210 75
+                       L230 133
+                       L258 94
+                       L266 148
+                       L288 126
+                       L285 184
+                       Q200 130 112 184 Z"
+                    fill="${color}"
+                />
+            `;
+
+        case "long":
+            return `
+                <path
+                    d="M115 185
+                       Q110 80 200 82
+                       Q290 80 285 185
+                       L300 330
+                       Q275 355 270 305
+                       L270 180
+                       Q200 125 130 180
+                       L130 305
+                       Q125 355 100 330 Z"
+                    fill="${color}"
+                />
+            `;
+
+        case "bald":
+            return "";
+
+        default:
+            return "";
+    }
+}
+
+// ==========================================
+// 6. FACE EXPRESSIONS
+// ==========================================
+
+function drawEyes() {
+    const color = character.eyeColor;
+
+    switch (character.expression) {
+
+        case "happy":
+            return `
+                <path
+                    d="M150 218 Q165 200 180 218"
+                    fill="none"
+                    stroke="${color}"
+                    stroke-width="7"
+                    stroke-linecap="round"
+                />
+                <path
+                    d="M220 218 Q235 200 250 218"
+                    fill="none"
+                    stroke="${color}"
+                    stroke-width="7"
+                    stroke-linecap="round"
+                />
+            `;
+
+        case "sad":
+            return `
+                <path
+                    d="M150 218 Q165 232 180 218"
+                    fill="none"
+                    stroke="${color}"
+                    stroke-width="7"
+                    stroke-linecap="round"
+                />
+                <path
+                    d="M220 218 Q235 232 250 218"
+                    fill="none"
+                    stroke="${color}"
+                    stroke-width="7"
+                    stroke-linecap="round"
+                />
+            `;
+
+        case "angry":
+            return `
+                <path
+                    d="M145 202 L182 216"
+                    stroke="${color}"
+                    stroke-width="9"
+                    stroke-linecap="round"
+                />
+                <path
+                    d="M218 216 L255 202"
+                    stroke="${color}"
+                    stroke-width="9"
+                    stroke-linecap="round"
+                />
+                <circle cx="165" cy="232" r="6" fill="${color}"/>
+                <circle cx="235" cy="232" r="6" fill="${color}"/>
+            `;
+
+        case "surprised":
+            return `
+                <circle cx="165" cy="220" r="12" fill="white"/>
+                <circle cx="235" cy="220" r="12" fill="white"/>
+                <circle cx="165" cy="220" r="6" fill="${color}"/>
+                <circle cx="235" cy="220" r="6" fill="${color}"/>
+            `;
+
+        default:
+            return "";
+    }
+}
+
+function drawMouth() {
+
+    switch (character.expression) {
+
+        case "happy":
+            return `
+                <path
+                    d="M170 265 Q200 295 230 265"
+                    fill="#8b3434"
+                    stroke="#6c2525"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                />
+            `;
+
+        case "sad":
+            return `
+                <path
+                    d="M170 282 Q200 250 230 282"
+                    fill="none"
+                    stroke="#8b3434"
+                    stroke-width="5"
+                    stroke-linecap="round"
+                />
+            `;
+
+        case "angry":
+            return `
+                <path
+                    d="M175 280 Q200 268 225 280"
+                    fill="none"
+                    stroke="#8b3434"
+                    stroke-width="6"
+                    stroke-linecap="round"
+                />
+            `;
+
+        case "surprised":
+            return `
+                <ellipse
+                    cx="200"
+                    cy="278"
+                    rx="13"
+                    ry="19"
+                    fill="#8b3434"
+                />
+            `;
+
+        default:
+            return "";
+    }
+}
+
+// ==========================================
+// 7. COMPLETE CHARACTER DRAWING
+// ==========================================
+
+function drawCharacterLegacy() {
+
+    const c = character;
+
+    const svg = svgElement(`
+
+        <!-- GROUND SHADOW -->
+        <ellipse
+            cx="200"
+            cy="550"
+            rx="105"
+            ry="18"
+            fill="#000000"
+            opacity="0.15"
+        />
+
+        <!-- LEGS -->
+        <path
+            d="M145 410 L135 510 Q135 525 155 525
+               L180 525 L190 415 Z"
+            fill="${c.pantsColor}"
+            stroke="#202b40"
+            stroke-width="5"
+        />
+
+        <path
+            d="M210 415 L220 510 Q220 525 240 525
+               L265 525 L255 410 Z"
+            fill="${c.pantsColor}"
+            stroke="#202b40"
+            stroke-width="5"
+        />
+
+        <!-- SHOES -->
+        <path
+            d="M130 510 Q110 520 120 540
+               L185 540 Q195 525 175 515 Z"
+            fill="#333333"
+        />
+
+        <path
+            d="M220 515 Q205 525 215 540
+               L280 540 Q290 520 265 510 Z"
+            fill="#333333"
+        />
+
+        <!-- BODY -->
+        <path
+            d="M130 320
+               Q120 310 125 340
+               L115 425
+               Q200 455 285 425
+               L275 340
+               Q280 310 270 320
+               Q200 290 130 320 Z"
+            fill="${c.shirtColor}"
+            stroke="#202b40"
+            stroke-width="5"
+        />
+
+        <!-- NECK -->
+        <rect
+            x="180"
+            y="292"
+            width="40"
+            height="55"
+            rx="12"
+            fill="${c.skinColor}"
+        />
+
+        <!-- LEFT ARM -->
+        <path
+            d="M130 335 Q105 360 95 420"
+            stroke="${c.shirtColor}"
+            stroke-width="28"
+            stroke-linecap="round"
+            fill="none"
+        />
+
+        <circle
+            cx="95"
+            cy="425"
+            r="15"
+            fill="${c.skinColor}"
+        />
+
+        <!-- RIGHT ARM -->
+        <path
+            d="M270 335 Q295 360 305 420"
+            stroke="${c.shirtColor}"
+            stroke-width="28"
+            stroke-linecap="round"
+            fill="none"
+        />
+
+        <circle
+            cx="305"
+            cy="425"
+            r="15"
+            fill="${c.skinColor}"
+        />
+
+        <!-- EARS -->
+        <ellipse
+            cx="116"
+            cy="220"
+            rx="17"
+            ry="27"
+            fill="${c.skinColor}"
+        />
+
+        <ellipse
+            cx="284"
+            cy="220"
+            rx="17"
+            ry="27"
+            fill="${c.skinColor}"
+        />
+
+        <!-- FACE -->
+        <ellipse
+            cx="200"
+            cy="220"
+            rx="88"
+            ry="112"
+            fill="${c.skinColor}"
+            stroke="#754e3a"
+            stroke-width="3"
+        />
+
+        <!-- HAIR -->
+        ${drawHair()}
+
+        <!-- EYES -->
+        ${drawEyes()}
+
+        <!-- MOUTH -->
+        ${drawMouth()}
+
+        <!-- EYEBROWS -->
+        ${
+            c.expression === "angry"
+                ? ""
+                : `
+                    <path
+                        d="M145 192 Q165 180 182 192"
+                        fill="none"
+                        stroke="${c.hairColor}"
+                        stroke-width="5"
+                        stroke-linecap="round"
+                    />
+
+                    <path
+                        d="M218 192 Q235 180 255 192"
+                        fill="none"
+                        stroke="${c.hairColor}"
+                        stroke-width="5"
+                        stroke-linecap="round"
+                    />
+                `
+        }
+
+        <!-- CHEEKS -->
+        <ellipse
+            cx="137"
+            cy="258"
+            rx="13"
+            ry="7"
+            fill="#e88d8d"
+            opacity="0.45"
+        />
+
+        <ellipse
+            cx="263"
+            cy="258"
+            rx="13"
+            ry="7"
+            fill="#e88d8d"
+            opacity="0.45"
+        />
+
+    `);
+
+    elements.preview.innerHTML = svg;
+}
+
+// ==========================================
+function drawCharacter() {
+    const c = character;
+
+    const bodyWidths = {
+        slim: 0.82,
+        average: 1,
+        stocky: 1.22
+    };
+
+    const bodyWidth = bodyWidths[c.bodyType] || 1;
+
+    const poses = {
+        standing: `
+            <path d="M145 410 L135 510 L175 525 L190 415 Z" fill="${c.pantsColor}" stroke="#202b40" stroke-width="5"/>
+            <path d="M210 415 L220 510 L265 525 L255 410 Z" fill="${c.pantsColor}" stroke="#202b40" stroke-width="5"/>
+            <path d="M130 510 Q110 520 120 540 L185 540 Q195 525 175 515 Z" fill="#333333"/>
+            <path d="M220 515 Q205 525 215 540 L280 540 Q290 520 265 510 Z" fill="#333333"/>
+            <path d="M130 335 Q105 360 95 420" stroke="${c.shirtColor}" stroke-width="28" stroke-linecap="round" fill="none"/>
+            <circle cx="95" cy="425" r="15" fill="${c.skinColor}"/>
+            <path d="M270 335 Q295 360 305 420" stroke="${c.shirtColor}" stroke-width="28" stroke-linecap="round" fill="none"/>
+            <circle cx="305" cy="425" r="15" fill="${c.skinColor}"/>
+            <path d="M130 320 Q120 310 125 340 L115 425 Q200 455 285 425 L275 340 Q280 310 270 320 Q200 290 130 320 Z" fill="${c.shirtColor}" stroke="#202b40" stroke-width="5"/>
+        `,
+        walking: `
+            <path d="M145 410 L105 475 L85 515 L125 530 L175 455 L190 415 Z" fill="${c.pantsColor}" stroke="#202b40" stroke-width="5"/>
+            <path d="M210 415 L235 460 L285 485 L275 520 L215 500 L190 445 Z" fill="${c.pantsColor}" stroke="#202b40" stroke-width="5"/>
+            <path d="M85 515 Q65 525 75 545 L135 545 L130 525 Z" fill="#333333"/>
+            <path d="M270 505 Q280 490 300 495 L320 520 L305 535 L270 525 Z" fill="#333333"/>
+            <path d="M130 335 Q95 350 90 390 L75 425" stroke="${c.shirtColor}" stroke-width="28" stroke-linecap="round" fill="none"/>
+            <circle cx="75" cy="430" r="15" fill="${c.skinColor}"/>
+            <path d="M270 335 Q300 355 315 390 L325 420" stroke="${c.shirtColor}" stroke-width="28" stroke-linecap="round" fill="none"/>
+            <circle cx="325" cy="425" r="15" fill="${c.skinColor}"/>
+            <path d="M130 320 Q120 310 125 340 L115 425 Q200 455 285 425 L275 340 Q280 310 270 320 Q200 290 130 320 Z" fill="${c.shirtColor}" stroke="#202b40" stroke-width="5"/>
+        `,
+        running: `
+            <path d="M145 410 L105 455 L65 485 L90 515 L155 480 L190 415 Z" fill="${c.pantsColor}" stroke="#202b40" stroke-width="5"/>
+            <path d="M210 415 L250 455 L290 440 L315 465 L270 495 L215 475 Z" fill="${c.pantsColor}" stroke="#202b40" stroke-width="5"/>
+            <path d="M65 485 L45 505 L55 525 L100 520 L90 500 Z" fill="#333333"/>
+            <path d="M290 440 L325 430 L345 445 L330 465 L305 465 Z" fill="#333333"/>
+            <path d="M130 335 Q95 330 85 365 L65 390" stroke="${c.shirtColor}" stroke-width="28" stroke-linecap="round" fill="none"/>
+            <circle cx="60" cy="395" r="15" fill="${c.skinColor}"/>
+            <path d="M270 335 Q305 330 315 365 L335 385" stroke="${c.shirtColor}" stroke-width="28" stroke-linecap="round" fill="none"/>
+            <circle cx="340" cy="390" r="15" fill="${c.skinColor}"/>
+            <path d="M130 320 Q120 310 125 340 L115 425 Q200 455 285 425 L275 340 Q280 310 270 320 Q200 290 130 320 Z" fill="${c.shirtColor}" stroke="#202b40" stroke-width="5"/>
+        `,
+        sitting: `
+            <path d="M145 405 L145 455 L225 455 L235 485 L210 500 L125 485 L115 445 Z" fill="${c.pantsColor}" stroke="#202b40" stroke-width="5"/>
+            <path d="M210 405 L225 455 L285 455 L295 485 L270 500 L205 485 L185 445 Z" fill="${c.pantsColor}" stroke="#202b40" stroke-width="5"/>
+            <path d="M125 485 L105 505 L115 525 L175 525 L180 510 L155 495 Z" fill="#333333"/>
+            <path d="M270 485 L260 510 L275 530 L330 530 L335 510 L300 490 Z" fill="#333333"/>
+            <path d="M130 335 Q105 360 105 400 L115 440" stroke="${c.shirtColor}" stroke-width="28" stroke-linecap="round" fill="none"/>
+            <circle cx="115" cy="445" r="15" fill="${c.skinColor}"/>
+            <path d="M270 335 Q295 360 295 400 L285 440" stroke="${c.shirtColor}" stroke-width="28" stroke-linecap="round" fill="none"/>
+            <circle cx="285" cy="445" r="15" fill="${c.skinColor}"/>
+            <path d="M130 320 Q120 310 125 340 L115 425 Q200 455 285 425 L275 340 Q280 310 270 320 Q200 290 130 320 Z" fill="${c.shirtColor}" stroke="#202b40" stroke-width="5"/>
+        `
+    };
+
+    const poseMarkup = poses[c.pose] || poses.standing;
+
+    const svg = svgElement(`
+        <ellipse cx="200" cy="550" rx="105" ry="18" fill="#000000" opacity="0.15"/>
+
+        <g transform="translate(200 0) scale(${bodyWidth} 1) translate(-200 0)">
+            ${poseMarkup}
+        </g>
+
+        <rect x="180" y="292" width="40" height="55" rx="12" fill="${c.skinColor}"/>
+
+        <ellipse cx="116" cy="220" rx="17" ry="27" fill="${c.skinColor}"/>
+        <ellipse cx="284" cy="220" rx="17" ry="27" fill="${c.skinColor}"/>
+
+        <ellipse cx="200" cy="220" rx="88" ry="112" fill="${c.skinColor}" stroke="#754e3a" stroke-width="3"/>
+
+        ${drawHair()}
+        ${drawEyes()}
+        ${drawMouth()}
+
+        ${c.expression === "angry" ? "" : `
+            <path d="M145 192 Q165 180 182 192" fill="none" stroke="${c.hairColor}" stroke-width="5" stroke-linecap="round"/>
+            <path d="M218 192 Q235 180 255 192" fill="none" stroke="${c.hairColor}" stroke-width="5" stroke-linecap="round"/>
+        `}
+
+        <ellipse cx="137" cy="258" rx="13" ry="7" fill="#e88d8d" opacity="0.45"/>
+        <ellipse cx="263" cy="258" rx="13" ry="7" fill="#e88d8d" opacity="0.45"/>
+    `);
+
+    elements.preview.innerHTML = svg;
+}
+
+// 8. UPDATE FORM FROM CHARACTER
+// ==========================================
+
+function updateForm() {
+
+    elements.name.value = character.name;
+
+    elements.skin.value = character.skinColor;
+    elements.hair.value = character.hairColor;
+    elements.hairstyle.value = character.hairStyle;
+
+    elements.shirt.value = character.shirtColor;
+    elements.pants.value = character.pantsColor;
+    elements.eyes.value = character.eyeColor;
+    elements.bodyType.value = character.bodyType || "average";
+
+    document.querySelectorAll("[data-pose]").forEach(button => {
+        button.classList.toggle(
+            "selected-pose",
+            button.dataset.pose === (character.pose || "standing")
+        );
+    });
+
+    document.querySelectorAll("[data-expression]").forEach(button => {
+        button.classList.toggle(
+            "selected-expression",
+            button.dataset.expression === character.expression
+        );
+    });
+
+    drawCharacter();
+}
+
+// ==========================================
+// 9. FORM EVENTS
+// ==========================================
+
+elements.name.addEventListener("input", event => {
+    character.name = event.target.value;
+});
+
+elements.skin.addEventListener("change", event => {
+    character.skinColor = event.target.value;
+    drawCharacter();
+});
+
+elements.hair.addEventListener("input", event => {
+    character.hairColor = event.target.value;
+    drawCharacter();
+});
+
+elements.hairstyle.addEventListener("change", event => {
+    character.hairStyle = event.target.value;
+    drawCharacter();
+});
+
+elements.shirt.addEventListener("input", event => {
+    character.shirtColor = event.target.value;
+    drawCharacter();
+});
+
+elements.pants.addEventListener("input", event => {
+    character.pantsColor = event.target.value;
+    drawCharacter();
+});
+
+elements.eyes.addEventListener("input", event => {
+    character.eyeColor = event.target.value;
+    drawCharacter();
+});
+
+// ==========================================
+elements.bodyType.addEventListener("change", event => {
+    character.bodyType = event.target.value;
+    drawCharacter();
+    elements.status.textContent = "Body type: " + character.bodyType;
+});
+
+document.querySelectorAll("[data-pose]").forEach(button => {
+    button.addEventListener("click", () => {
+        character.pose = button.dataset.pose;
+        updateForm();
+        elements.status.textContent = "Pose: " + character.pose;
+    });
+});
+
+// 10. EXPRESSION EVENTS
+// ==========================================
+
+document.querySelectorAll("[data-expression]").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        character.expression = button.dataset.expression;
+
+        updateForm();
+
+        elements.status.textContent =
+            "Expression: " + character.expression;
+    });
+
+});
+
+// ==========================================
+// 11. SAVE CHARACTER
+// ==========================================
+
+function saveCharacter() {
+
+    const name = elements.name.value.trim();
+
+    if (!name) {
+        alert("Please enter a character name.");
+        elements.name.focus();
+        return;
+    }
+
+    character.name = name;
+
+    const characters = getSavedCharacters();
+
+    const id = character.id || (
+        typeof crypto !== "undefined" && crypto.randomUUID
+            ? crypto.randomUUID()
+            : "character-" + Date.now() + "-" + Math.random().toString(16).slice(2)
+    );
+
+    character.id = id;
+
+    const existingIndex = characters.findIndex(
+        item => item.id === id
+    );
+
+    const characterCopy = { ...character };
+
+    if (existingIndex >= 0) {
+        characters[existingIndex] = characterCopy;
+    } else {
+        characters.push(characterCopy);
+    }
+
+    if (!saveCharactersToStorage(characters)) {
+        return;
+    }
+
+    renderSavedCharacters();
+
+    elements.status.textContent = "Character saved successfully";
+
+    alert("Character saved successfully!");
+}
+
+elements.save.addEventListener("click", saveCharacter);
+
+// ==========================================
+// 12. LOAD CHARACTER
+// ==========================================
+
+function loadCharacter(id) {
+
+    const characters = getSavedCharacters();
+
+    const selected = characters.find(
+        item => item.id === id
+    );
+
+    if (!selected) {
+        alert("Character not found.");
+        return;
+    }
+
+    character = {
+        ...DEFAULT_CHARACTER,
+        ...selected
+    };
+
+    updateForm();
+
+    elements.status.textContent =
+        "Loaded: " + character.name;
+}
+
+// ==========================================
+// 13. DELETE CHARACTER
+// ==========================================
+
+function deleteCharacter(id) {
+
+    const confirmed = confirm(
+        "Are you sure you want to delete this character?"
+    );
+
+    if (!confirmed) return;
+
+    const characters = getSavedCharacters().filter(
+        item => item.id !== id
+    );
+
+    if (!saveCharactersToStorage(characters)) {
+        return;
+    }
+
+    if (character.id === id) {
+        character = { ...DEFAULT_CHARACTER };
+        updateForm();
+    }
+
+    renderSavedCharacters();
+}
+
+// ==========================================
+// 14. RENDER SAVED CHARACTER LIST
+// ==========================================
+
+function renderSavedCharacters() {
+
+    const characters = getSavedCharacters();
+
+    elements.saved.innerHTML = "";
+
+    if (characters.length === 0) {
+
+        elements.saved.innerHTML = `
+            <p class="empty-message">
+                No saved characters yet.
+            </p>
+        `;
+
+        return;
+    }
+
+    characters.forEach(item => {
+
+        const row = document.createElement("div");
+        row.className = "saved-character";
+
+        const name = document.createElement("span");
+        name.className = "saved-character-name";
+        name.textContent = item.name;
+
+        const actions = document.createElement("div");
+        actions.className = "saved-character-actions";
+
+        const loadButton = document.createElement("button");
+        loadButton.textContent = "Load";
+
+        loadButton.addEventListener("click", () => {
+            loadCharacter(item.id);
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Delete";
+        deleteButton.className = "delete-button";
+
+        deleteButton.addEventListener("click", () => {
+            deleteCharacter(item.id);
+        });
+
+        actions.append(loadButton, deleteButton);
+        row.append(name, actions);
+
+        elements.saved.appendChild(row);
+
+    });
+
+}
+
+// ==========================================
+// 15. RESET CHARACTER
+// ==========================================
+
+elements.reset.addEventListener("click", () => {
+
+    const confirmed = confirm(
+        "Reset the current character design?"
+    );
+
+    if (!confirmed) return;
+
+    character = { ...DEFAULT_CHARACTER };
+
+    updateForm();
+
+    elements.status.textContent = "Design reset";
+});
+
+// ==========================================
+// 16. CHARACTER ANIMATION CONTROLS
+// ==========================================
+
+elements.animationPlay.addEventListener("click", () => {
+    animationPlaying = true;
+    drawCharacter();
+    elements.status.textContent = "Animation playing: " + character.pose;
+});
+
+elements.animationStop.addEventListener("click", () => {
+    animationPlaying = false;
+    drawCharacter();
+    elements.status.textContent = "Animation stopped";
+});
+
+elements.animationSpeed.addEventListener("change", event => {
+    animationSpeed = Number(event.target.value) || 1;
+    drawCharacter();
+    elements.status.textContent = "Animation speed: " + animationSpeed + "x";
+});
+
+// ==========================================
+// 17. INITIALIZATION
+// ==========================================
+
+function initializeCharacterBuilder() {
+
+    updateForm();
+
+    renderSavedCharacters();
+
+    elements.status.textContent = "Live Preview";
+
+    console.log("Character Builder initialized.");
+}
+
+initializeCharacterBuilder();
+
+===========================================================================
+FILE 4: index.html
+===========================================================================
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2D Vector Cartoon Engine</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+    <div id="app">
+
+        <header class="topbar">
+            <div>
+                <h1>2D VECTOR ENGINE</h1>
+                <p>PROCEDURAL CARTOON STORY PRODUCTION</p>
+            </div>
+
+            <div class="header-actions">
+                <button id="playBtn">PLAY</button>
+                <button id="pauseBtn">PAUSE</button>
+                <button id="resetBtn">RESET</button>
+                <button id="exportBtn" class="primary">EXPORT WEBM</button>
+            </div>
+        </header>
+
+        <main class="workspace">
+
+            <section class="preview-panel">
+
+                <div class="panel-heading">
+                    <span>LIVE STORY PREVIEW</span>
+                    <span id="status">READY</span>
+                </div>
+
+                <div class="stage">
+                    <canvas
+                        id="storyCanvas"
+                        width="720"
+                        height="1280">
+                    </canvas>
+                </div>
+
+                <div class="transport">
+                    <span id="timeDisplay">00:00 / 00:30</span>
+                    <input
+                        id="timeline"
+                        type="range"
+                        min="0"
+                        max="30"
+                        step="0.1"
+                        value="0">
+                </div>
+
+            </section>
+
+            <aside class="settings-panel">
+
+                <h2>STORY SETTINGS</h2>
+
+                <label>Story title</label>
+                <div class="setting-value">
+                    THE WRONG BUTTON
+                </div>
+
+                <label>Animation engine</label>
+                <div class="setting-value">
+                    Canvas 2D + GSAP
+                </div>
+
+                <label for="environmentPreset">Environment</label>
+                <select id="environmentPreset" class="setting-value">
+                    <option value="countryside">Countryside</option>
+                    <option value="village">Village</option>
+                    <option value="city">City</option>
+                    <option value="forest">Forest</option>
+                    <option value="park">Park</option>
+                    <option value="room">Room</option>
+                </select>
+
+                <label for="environmentSky">Sky / Wall Colour</label>
+                <input id="environmentSky" type="color" value="#79c5ef">
+
+                <label for="environmentGround">Ground Colour</label>
+                <input id="environmentGround" type="color" value="#7bbd59">
+
+                <label>Resolution</label>
+                <div class="setting-value">
+                    720 × 1280
+                </div>
+
+                <label>Frame rate</label>
+                <div class="setting-value">
+                    30 FPS
+                </div>
+
+                <label>Duration</label>
+                <div class="setting-value">
+                    30 Seconds
+                </div>
+
+                <hr>
+
+                <h2>SCENE INFORMATION</h2>
+
+                <div id="sceneInfo">
+                    Scene 1 — The Question
+                </div>
+
+                <div id="exportStatus">
+                    Ready to export.
+                </div>
+
+                <hr>
+
+                <section id="sceneEditor" class="scene-editor">
+                    <h2>SCENE EDITOR</h2>
+
+                    <div id="sceneList" class="scene-list"></div>
+
+                    <div class="scene-actions">
+                        <button id="addSceneBtn" type="button">+ ADD</button>
+                        <button id="deleteSceneBtn" type="button">DELETE</button>
+                        <button id="moveSceneUpBtn" type="button">UP</button>
+                        <button id="moveSceneDownBtn" type="button">DOWN</button>
+                    </div>
+
+                    <div class="scene-fields">
+                        <label for="sceneTitleInput">Scene title</label>
+                        <input id="sceneTitleInput" type="text" maxlength="60" value="Introduction">
+
+                        <label for="sceneDurationInput">Duration (seconds)</label>
+                        <input id="sceneDurationInput" type="number" min="1" max="120" step="1" value="5">
+
+                        <label for="sceneDialogueInput">Dialogue</label>
+                        <input id="sceneDialogueInput" type="text" maxlength="100" placeholder="Enter dialogue">
+
+                        <label for="sceneCaptionInput">Caption</label>
+                        <input id="sceneCaptionInput" type="text" maxlength="100" placeholder="Enter caption">
+
+                        <label for="sceneEnvironmentInput">Scene background</label>
+                        <select id="sceneEnvironmentInput">
+                            <option value="current">Use global environment</option>
+                            <option value="countryside">Countryside</option>
+                            <option value="village">Village</option>
+                            <option value="city">City</option>
+                            <option value="forest">Forest</option>
+                            <option value="park">Park</option>
+                            <option value="room">Room</option>
+                        </select>
+
+                        <label for="scenePropInput">Story prop</label>
+                        <select id="scenePropInput">
+                            <option value="none">None</option>
+                            <option value="yellow">Yellow button</option>
+                            <option value="red">Red button</option>
+                            <option value="green">Green button</option>
+                        </select>
+
+                        <div class="scene-character-options">
+                            <label><input id="sceneShowAInput" type="checkbox" checked> Show Character A</label>
+                            <label><input id="sceneShowBInput" type="checkbox" checked> Show Character B</label>
+                        </div>
+
+                        <label for="sceneCharAXInput">Character A horizontal position (0–720)</label>
+                        <input id="sceneCharAXInput" type="number" min="50" max="670" value="245">
+
+                        <label for="sceneCharBXInput">Character B horizontal position (0–720)</label>
+                        <input id="sceneCharBXInput" type="number" min="50" max="670" value="485">
+                    </div>
+
+                    <p id="sceneEditorStatus" class="scene-editor-status">Scene editor ready.</p>
+                    <p id="totalDurationDisplay" class="scene-editor-status">Total duration: 30 seconds</p>
+                </section>
+
+            </aside>
+
+        </main>
+
+        <footer>
+            PROCEDURAL VECTOR STORY GENERATOR
+        </footer>
+
+    </div>
+
+    <script type="module" src="./main.js"></script>
+
+</body>
+</html>
+
+===========================================================================
+FILE 5: main.js
+===========================================================================
+
+
+/* =========================================================
+   2D VECTOR CARTOON ENGINE
+   Version: 1.0
+   Renderer: HTML Canvas 2D
+   Animation: GSAP
+   Output: WebM
+========================================================= */
+
+const canvas = document.getElementById("storyCanvas");
+const ctx = canvas.getContext("2d");
+
+const playBtn = document.getElementById("playBtn");
+const pauseBtn = document.getElementById("pauseBtn");
+const resetBtn = document.getElementById("resetBtn");
+const exportBtn = document.getElementById("exportBtn");
+
+const timelineInput = document.getElementById("timeline");
+const timeDisplay = document.getElementById("timeDisplay");
+const statusDisplay = document.getElementById("status");
+const sceneInfo = document.getElementById("sceneInfo");
+const exportStatus = document.getElementById("exportStatus");
+
+const environmentPresetInput = document.getElementById("environmentPreset");
+const environmentSkyInput = document.getElementById("environmentSky");
+const environmentGroundInput = document.getElementById("environmentGround");
+
+const ENVIRONMENT_STORAGE_KEY = "VECTOR_ENGINE_ENVIRONMENT_V1";
+
+const DEFAULT_ENVIRONMENT = {
+    preset: "countryside",
+    sky: "#79c5ef",
+    ground: "#7bbd59"
+};
+
+function loadEnvironment() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(ENVIRONMENT_STORAGE_KEY));
+        return saved && typeof saved === "object"
+            ? { ...DEFAULT_ENVIRONMENT, ...saved }
+            : { ...DEFAULT_ENVIRONMENT };
+    } catch (error) {
+        console.warn("Could not load environment settings:", error);
+        return { ...DEFAULT_ENVIRONMENT };
+    }
+}
+
+const environment = loadEnvironment();
+
+function saveEnvironment() {
+    try {
+        localStorage.setItem(
+            ENVIRONMENT_STORAGE_KEY,
+            JSON.stringify(environment)
+        );
+    } catch (error) {
+        console.warn("Could not save environment settings:", error);
+    }
+}
+
+function syncEnvironmentControls() {
+    environmentPresetInput.value = environment.preset;
+    environmentSkyInput.value = environment.sky;
+    environmentGroundInput.value = environment.ground;
+}
+
+function updateEnvironment(preset, sky, ground) {
+    environment.preset = preset;
+    environment.sky = sky;
+    environment.ground = ground;
+    saveEnvironment();
+    render();
+    exportStatus.textContent = "Environment updated and saved.";
+}
+
+syncEnvironmentControls();
+
+const WIDTH = 720;
+const HEIGHT = 1280;
+const FPS = 30;
+let DURATION = 30;
+
+const state = {
+    time: 0,
+    playing: false,
+    exporting: false,
+    lastFrame: 0,
+    recorder: null,
+    chunks: [],
+    cameraZoom: 1,
+    cameraX: 0,
+    characterA: {
+        x: 245,
+        y: 880,
+        walk: 0,
+        arm: 0,
+        blink: 0
+    },
+    characterB: {
+        x: 485,
+        y: 880,
+        walk: 0,
+        arm: 0,
+        blink: 0
+    }
+};
+
+const COLORS = {
+    skyTop: "#79c5ef",
+    skyBottom: "#e3f5fc",
+    grass: "#7bbd59",
+    grassDark: "#57964a",
+    road: "#777b7d",
+    roadEdge: "#555b5d",
+    skin: "#f2bd91",
+    ink: "#253344",
+    shirtA: "#e75e49",
+    shirtB: "#3978d5"
+};
+
+const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+function easeInOut(t) {
+    return t < 0.5
+        ? 2 * t * t
+        : 1 - Math.pow(-2 * t + 2, 2) / 2;
+}
+
+function smoothMove(start, end, t) {
+    return start + (end - start) * easeInOut(clamp(t, 0, 1));
+}
+
+function sceneProgress(start, end) {
+    return clamp((state.time - start) / (end - start), 0, 1);
+}
+
+function roundedRect(x, y, w, h, r, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    ctx.fill();
+}
+
+function ellipse(x, y, rx, ry, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+function line(x1, y1, x2, y2, color, width = 5) {
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = "round";
+    ctx.stroke();
+}
+
+function text(value, x, y, size, color, weight = "bold") {
+    ctx.fillStyle = color;
+    ctx.font = `${weight} ${size}px Arial`;
+    ctx.textAlign = "center";
+    ctx.fillText(value, x, y);
+}
+
+/* =========================================================
+   BACKGROUND
+========================================================= */
+
+function drawCloud(x, y, scale = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    ellipse(0, 0, 55, 23, "#ffffff");
+    ellipse(-28, 5, 30, 20, "#ffffff");
+    ellipse(25, -8, 32, 28, "#ffffff");
+    ellipse(52, 5, 24, 18, "#ffffff");
+
+    ctx.restore();
+}
+
+function drawTree(x, y, scale = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    roundedRect(-12, -100, 24, 110, 8, "#805337");
+
+    ellipse(0, -125, 55, 55, "#4e9d53");
+    ellipse(-35, -105, 38, 38, "#67b75e");
+    ellipse(35, -105, 40, 42, "#3f8e4b");
+    ellipse(-8, -155, 37, 35, "#70bf66");
+
+    ctx.restore();
+}
+
+function drawEnvironmentPreset() {
+    const preset = environment.preset;
+    const skyColor = environment.sky;
+    const groundColor = environment.ground;
+
+    if (preset === "countryside") return false;
+
+    ctx.fillStyle = skyColor;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+    const groundY = preset === "room" ? 760 : 690;
+
+    if (preset === "room") {
+        ctx.fillStyle = groundColor;
+        ctx.fillRect(0, groundY, WIDTH, HEIGHT - groundY);
+
+        ctx.fillStyle = "#f3d9b5";
+        ctx.fillRect(70, 170, 190, 250);
+        ctx.fillStyle = "#83c9ef";
+        ctx.fillRect(88, 188, 154, 214);
+        line(165, 188, 165, 402, "#ffffff", 8);
+        line(88, 295, 242, 295, "#ffffff", 8);
+
+        roundedRect(390, 570, 230, 120, 15, "#9b6746");
+        roundedRect(415, 500, 180, 80, 14, "#d69b68");
+        return true;
+    }
+
+    ctx.fillStyle = groundColor;
+    ctx.fillRect(0, groundY, WIDTH, HEIGHT - groundY);
+
+    if (preset === "city") {
+        const buildingColors = ["#8797aa", "#b6a18e", "#71849b", "#d0b48d"];
+        for (let i = 0; i < 6; i++) {
+            const x = i * 125 - 5;
+            const height = 180 + ((i * 67) % 190);
+            roundedRect(x, groundY - height, 112, height, 5, buildingColors[i % buildingColors.length]);
+            for (let row = 0; row < 4; row++) {
+                for (let col = 0; col < 2; col++) {
+                    roundedRect(x + 18 + col * 48, groundY - height + 25 + row * 42, 24, 27, 3, "#f8df9a");
+                }
+            }
+        }
+        ctx.fillStyle = "#555c68";
+        ctx.fillRect(0, 900, WIDTH, 380);
+        line(0, 1080, WIDTH, 1080, "#f6e7a2", 7);
+        return true;
+    }
+
+    if (preset === "village") {
+        for (let i = 0; i < 4; i++) {
+            const x = 35 + i * 175;
+            roundedRect(x, 490, 145, 190, 8, i % 2 ? "#e5c08b" : "#d99c72");
+            ctx.fillStyle = "#9b5140";
+            ctx.beginPath();
+            ctx.moveTo(x - 15, 500);
+            ctx.lineTo(x + 72, 405);
+            ctx.lineTo(x + 160, 500);
+            ctx.closePath();
+            ctx.fill();
+            roundedRect(x + 52, 555, 42, 125, 5, "#714b36");
+            roundedRect(x + 12, 525, 32, 38, 4, "#9bd4ee");
+        }
+        return true;
+    }
+
+    if (preset === "forest" || preset === "park") {
+        for (let i = 0; i < 9; i++) {
+            const x = 35 + i * 82;
+            const y = 610 + (i % 3) * 30;
+            roundedRect(x - 9, y - 90, 18, 115, 5, "#795337");
+            ellipse(x, y - 120, 45, 55, preset === "forest" ? "#246d3d" : "#4d9d50");
+            ellipse(x - 23, y - 105, 30, 35, "#69b85f");
+        }
+        if (preset === "park") {
+            ctx.fillStyle = "#c7b28a";
+            ctx.beginPath();
+            ctx.moveTo(270, 700);
+            ctx.lineTo(450, 700);
+            ctx.lineTo(720, 1280);
+            ctx.lineTo(0, 1280);
+            ctx.closePath();
+            ctx.fill();
+            roundedRect(500, 780, 150, 18, 7, "#8b5d3c");
+            roundedRect(515, 740, 120, 45, 8, "#b47a4c");
+        }
+        return true;
+    }
+
+    return false;
+}
+
+function drawBackground() {
+    if (drawEnvironmentPreset()) return;
+    const sky = ctx.createLinearGradient(0, 0, 0, 850);
+    sky.addColorStop(0, COLORS.skyTop);
+    sky.addColorStop(1, COLORS.skyBottom);
+
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+    // Sun
+    ellipse(570, 160, 65, 65, "#ffdc79");
+
+    drawCloud(130, 190, 1.1);
+    drawCloud(430, 270, 0.8);
+
+    // Distant hills
+    ctx.fillStyle = "#a1d28a";
+    ctx.beginPath();
+    ctx.moveTo(0, 640);
+    ctx.quadraticCurveTo(170, 420, 340, 630);
+    ctx.quadraticCurveTo(530, 400, 720, 620);
+    ctx.lineTo(720, 900);
+    ctx.lineTo(0, 900);
+    ctx.fill();
+
+    // Grass
+    ctx.fillStyle = COLORS.grass;
+    ctx.fillRect(0, 650, WIDTH, 630);
+
+    drawTree(90, 810, 1.0);
+    drawTree(640, 800, 0.9);
+    drawTree(570, 690, 0.55);
+
+    // Road
+    ctx.fillStyle = COLORS.roadEdge;
+    ctx.beginPath();
+    ctx.moveTo(190, 700);
+    ctx.lineTo(530, 700);
+    ctx.lineTo(850, 1280);
+    ctx.lineTo(-130, 1280);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = COLORS.road;
+    ctx.beginPath();
+    ctx.moveTo(205, 710);
+    ctx.lineTo(515, 710);
+    ctx.lineTo(810, 1280);
+    ctx.lineTo(-90, 1280);
+    ctx.closePath();
+    ctx.fill();
+
+    // Road markings
+    ctx.save();
+    ctx.strokeStyle = "#fff2b0";
+    ctx.lineWidth = 8;
+    ctx.setLineDash([40, 35]);
+    ctx.beginPath();
+    ctx.moveTo(360, 740);
+    ctx.lineTo(360, 1280);
+    ctx.stroke();
+    ctx.restore();
+
+    // Small grass details
+    for (let i = 0; i < 35; i++) {
+        const x = (i * 97 + 23) % WIDTH;
+        const y = 700 + ((i * 71) % 530);
+
+        line(x, y, x - 5, y - 12, "#4e963e", 3);
+        line(x, y, x + 5, y - 9, "#4e963e", 3);
+    }
+}
+
+/* =========================================================
+   CARTOON CHARACTER
+========================================================= */
+
+function drawCharacter(character, shirtColor, name) {
+    const walk = Math.sin(character.walk) * 9;
+    const arm = character.arm;
+
+    const x = character.x;
+    const y = character.y;
+
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Shadow
+    ellipse(0, 8, 57, 14, "#00000025");
+
+    // Legs
+    line(-17, -100, -22 + walk, -8, "#263448", 16);
+    line(17, -100, 22 - walk, -8, "#263448", 16);
+
+    // Shoes
+    line(-22 + walk, -8, -38 + walk, -5, "#34475d", 13);
+    line(22 - walk, -8, 38 - walk, -5, "#34475d", 13);
+
+    // Arms
+    line(-32, -215, -52 + arm * 20, -145, COLORS.skin, 16);
+    line(32, -215, 52 - arm * 20, -145, COLORS.skin, 16);
+
+    // Body
+    roundedRect(-38, -245, 76, 145, 22, shirtColor);
+
+    // Neck
+    roundedRect(-13, -275, 26, 40, 8, COLORS.skin);
+
+    // Head
+    ellipse(0, -310, 49, 54, COLORS.skin);
+
+    // Hair
+    ctx.fillStyle = "#382a27";
+    ctx.beginPath();
+    ctx.moveTo(-47, -310);
+    ctx.quadraticCurveTo(-55, -370, -4, -367);
+    ctx.quadraticCurveTo(45, -385, 49, -320);
+    ctx.lineTo(28, -338);
+    ctx.lineTo(5, -348);
+    ctx.lineTo(-12, -330);
+    ctx.lineTo(-34, -338);
+    ctx.closePath();
+    ctx.fill();
+
+    // Eyes
+    ellipse(-17, -315, 5, character.blink ? 1 : 7, "#273341");
+    ellipse(17, -315, 5, character.blink ? 1 : 7, "#273341");
+
+    // Eyebrows
+    line(-27, -332, -12, -335, "#382a27", 4);
+    line(12, -335, 27, -332, "#382a27", 4);
+
+    // Smile
+    ctx.beginPath();
+    ctx.arc(0, -295, 15, 0.15, Math.PI - 0.15);
+    ctx.strokeStyle = "#8d453d";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Shirt detail
+    line(-18, -225, 18, -225, "#ffffff70", 3);
+
+    ctx.restore();
+}
+
+/* =========================================================
+   SPEECH BUBBLE
+========================================================= */
+
+function drawSpeechBubble(message, x, y, alpha = 1) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    const width = 440;
+    const height = 105;
+
+    const left = x - width / 2;
+    const top = y - height;
+
+    ctx.shadowColor = "#00000025";
+    ctx.shadowBlur = 15;
+    ctx.shadowOffsetY = 6;
+
+    roundedRect(left, top, width, height, 25, "#ffffff");
+
+    ctx.shadowColor = "transparent";
+
+    // Bubble pointer
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.moveTo(x - 15, top + height - 2);
+    ctx.lineTo(x + 15, top + height - 2);
+    ctx.lineTo(x, top + height + 25);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = COLORS.ink;
+    ctx.font = "bold 28px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(message, x, top + height / 2);
+
+    ctx.restore();
+}
+
+/* =========================================================
+   CAPTION
+========================================================= */
+
+function drawCaption(message) {
+    ctx.save();
+
+    roundedRect(45, 1090, 630, 85, 18, "#172538dd");
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 31px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(message, WIDTH / 2, 1132);
+
+    ctx.restore();
+}
+
+/* =========================================================
+   STORY SCENES
+========================================================= */
+
+function drawTitle() {
+    ctx.save();
+
+    const alpha = 1 - sceneProgress(2.5, 4);
+
+    ctx.globalAlpha = alpha;
+
+    roundedRect(55, 90, 610, 140, 22, "#172538dd");
+
+    text("THE WRONG BUTTON", 360, 150, 42, "#ffffff");
+    text("A SHORT CARTOON STORY", 360, 195, 19, "#bcd5ee");
+
+    ctx.restore();
+}
+
+function updateCharacters() {
+    const t = state.time;
+
+    const walkA = clamp(t / 6, 0, 1);
+    const walkB = clamp((t - 1) / 5, 0, 1);
+
+    state.characterA.x = smoothMove(210, 260, walkA);
+    state.characterB.x = smoothMove(510, 450, walkB);
+
+    state.characterA.walk = t * 7;
+    state.characterB.walk = t * 7 + 1;
+
+    state.characterA.arm = Math.sin(t * 2.5);
+    state.characterB.arm = Math.sin(t * 2.2 + 1);
+
+    state.characterA.blink =
+        Math.sin(t * 3.5) > 0.985 ? 1 : 0;
+
+    state.characterB.blink =
+        Math.sin(t * 3.1 + 1) > 0.985 ? 1 : 0;
+}
+
+function drawStory() {
+    updateCharacters();
+
+    drawBackground();
+
+    // Scene 1: Introduction
+    if (state.time < 5) {
+        drawTitle();
+
+        drawCharacter(
+            state.characterA,
+            COLORS.shirtA,
+            "ALEX"
+        );
+
+        drawCharacter(
+            state.characterB,
+            COLORS.shirtB,
+            "SAM"
+        );
+
+        drawCaption("Two friends found something strange.");
+    }
+
+    // Scene 2: The discovery
+    else if (state.time < 11) {
+        drawCharacter(state.characterA, COLORS.shirtA, "ALEX");
+        drawCharacter(state.characterB, COLORS.shirtB, "SAM");
+
+        roundedRect(300, 610, 120, 95, 15, "#e6b84c");
+        roundedRect(325, 630, 70, 55, 8, "#273d56");
+        ellipse(360, 657, 8, 8, "#ffffff");
+
+        drawSpeechBubble(
+            "What does this button do?",
+            475,
+            490
+        );
+
+        drawCaption("They discover a mysterious button.");
+    }
+
+    // Scene 3: The warning
+    else if (state.time < 17) {
+        drawCharacter(state.characterA, COLORS.shirtA, "ALEX");
+        drawCharacter(state.characterB, COLORS.shirtB, "SAM");
+
+        roundedRect(300, 610, 120, 95, 15, "#e6b84c");
+        roundedRect(325, 630, 70, 55, 8, "#273d56");
+
+        drawSpeechBubble(
+            "Don't press it!",
+            245,
+            490
+        );
+
+        drawCaption("But Sam has another idea...");
+    }
+
+    // Scene 4: The surprise
+    else if (state.time < 24) {
+        drawCharacter(state.characterA, COLORS.shirtA, "ALEX");
+        drawCharacter(state.characterB, COLORS.shirtB, "SAM");
+
+        roundedRect(300, 610, 120, 95, 15, "#e6b84c");
+        roundedRect(325, 630, 70, 55, 8, "#ff4b3e");
+
+        // Shock effect
+        const pulse = 1 + Math.sin(state.time * 12) * 0.12;
+
+        ctx.save();
+        ctx.translate(360, 657);
+        ctx.scale(pulse, pulse);
+        ellipse(0, 0, 18, 18, "#ffdf54");
+        ctx.restore();
+
+        drawSpeechBubble(
+            "I pressed it!",
+            470,
+            480
+        );
+
+        drawCaption("Something unexpected happens!");
+    }
+
+    // Scene 5: Ending
+    else {
+        drawCharacter(state.characterA, COLORS.shirtA, "ALEX");
+        drawCharacter(state.characterB, COLORS.shirtB, "SAM");
+
+        roundedRect(300, 610, 120, 95, 15, "#e6b84c");
+        roundedRect(325, 630, 70, 55, 8, "#30b66a");
+
+        drawSpeechBubble(
+            "It was just the light switch!",
+            360,
+            480
+        );
+
+        drawCaption("Sometimes curiosity is dangerous!");
+    }
+
+    // Scene number
+    const sceneNumber =
+        state.time < 5 ? 1 :
+        state.time < 11 ? 2 :
+        state.time < 17 ? 3 :
+        state.time < 24 ? 4 : 5;
+
+    sceneInfo.textContent =
+        `Scene ${sceneNumber} — ${
+            ["Introduction", "Discovery", "Warning", "Surprise", "Ending"][sceneNumber - 1]
+        }`;
+}
+
+/* =========================================================
+   RENDER LOOP
+========================================================= */
+
+function render() {
+    ctx.clearRect(0, 0, WIDTH, HEIGHT);
+
+    ctx.save();
+
+    const zoom = state.cameraZoom;
+
+    ctx.translate(
+        WIDTH / 2 + state.cameraX,
+        HEIGHT / 2
+    );
+
+    ctx.scale(zoom, zoom);
+
+    ctx.translate(-WIDTH / 2, -HEIGHT / 2);
+
+    drawStory();
+
+    ctx.restore();
+
+    updateInterface();
+}
+
+function updateInterface() {
+    const current = Math.floor(state.time);
+    const minutes = String(Math.floor(current / 60)).padStart(2, "0");
+    const seconds = String(current % 60).padStart(2, "0");
+
+    timeDisplay.textContent =
+        `${minutes}:${seconds} / 00:30`;
+
+    timelineInput.value = state.time;
+
+    statusDisplay.textContent =
+        state.exporting ? "EXPORTING" :
+        state.playing ? "PLAYING" : "READY";
+}
+
+/* =========================================================
+   PLAYBACK
+========================================================= */
+
+function animate(timestamp) {
+    if (!state.playing) return;
+
+    if (!state.lastFrame) {
+        state.lastFrame = timestamp;
+    }
+
+    const delta = Math.min(
+        (timestamp - state.lastFrame) / 1000,
+        0.05
+    );
+
+    state.lastFrame = timestamp;
+
+    state.time += delta;
+
+    if (state.time >= DURATION) {
+        state.time = DURATION;
+        state.playing = false;
+        state.lastFrame = 0;
+    }
+
+    render();
+
+    if (state.playing) {
+        requestAnimationFrame(animate);
+    }
+}
+
+function play() {
+    if (state.time >= DURATION) {
+        state.time = 0;
+    }
+
+    if (state.playing) return;
+
+    state.playing = true;
+    state.lastFrame = 0;
+
+    requestAnimationFrame(animate);
+}
+
+function pause() {
+    state.playing = false;
+    state.lastFrame = 0;
+    render();
+}
+
+function reset() {
+    pause();
+
+    state.time = 0;
+    state.cameraZoom = 1;
+    state.cameraX = 0;
+
+    render();
+}
+
+/* =========================================================
+   VIDEO EXPORT
+========================================================= */
+
+async function exportVideo() {
+    if (state.exporting) return;
+
+    const supported = [
+        "video/webm;codecs=vp9",
+        "video/webm;codecs=vp8",
+        "video/webm"
+    ];
+
+    const mimeType = supported.find(type =>
+        MediaRecorder.isTypeSupported(type)
+    );
+
+    if (!mimeType) {
+        exportStatus.textContent =
+            "WebM recording is not supported by this browser.";
+        return;
+    }
+
+    pause();
+
+    state.exporting = true;
+    state.chunks = [];
+    state.time = 0;
+
+    render();
+
+    const stream = canvas.captureStream(FPS);
+
+    state.recorder = new MediaRecorder(stream, {
+        mimeType,
+        videoBitsPerSecond: 8000000
+    });
+
+    state.recorder.ondataavailable = event => {
+        if (event.data.size > 0) {
+            state.chunks.push(event.data);
+        }
+    };
+
+    state.recorder.onstop = () => {
+        const blob = new Blob(state.chunks, {
+            type: mimeType
+        });
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "2D_VECTOR_STORY.webm";
+
+        link.click();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        state.exporting = false;
+        state.recorder = null;
+
+        exportStatus.textContent =
+            "Video exported successfully.";
+
+        statusDisplay.textContent = "READY";
+
+        state.time = 0;
+        render();
+    };
+
+    state.recorder.start(250);
+
+    exportBtn.disabled = true;
+    exportStatus.textContent = "Rendering video...";
+
+    const frameDuration = 1 / FPS;
+    const totalFrames = DURATION * FPS;
+
+    for (let frame = 0; frame <= totalFrames; frame++) {
+        state.time = frame * frameDuration;
+
+        render();
+
+        await new Promise(resolve =>
+            setTimeout(resolve, 1000 / FPS)
+        );
+    }
+
+    state.recorder.stop();
+    stream.getTracks().forEach(track => track.stop());
+
+    exportBtn.disabled = false;
+}
+
+/* =========================================================
+   EVENT LISTENERS
+========================================================= */
+
+environmentPresetInput.addEventListener("change", () => {
+    updateEnvironment(
+        environmentPresetInput.value,
+        environment.sky,
+        environment.ground
+    );
+});
+
+environmentSkyInput.addEventListener("input", () => {
+    updateEnvironment(
+        environment.preset,
+        environmentSkyInput.value,
+        environment.ground
+    );
+});
+
+environmentGroundInput.addEventListener("input", () => {
+    updateEnvironment(
+        environment.preset,
+        environment.sky,
+        environmentGroundInput.value
+    );
+});
+
+playBtn.addEventListener("click", play);
+pauseBtn.addEventListener("click", pause);
+resetBtn.addEventListener("click", reset);
+
+exportBtn.addEventListener("click", exportVideo);
+
+timelineInput.addEventListener("input", event => {
+    pause();
+
+    state.time = Number(event.target.value);
+
+    render();
+});
+
+/* =========================================================
+   STAGE 5 - TIMELINE AND SCENE EDITOR
+========================================================= */
+
+const SCENE_STORAGE_KEY = "VECTOR_ENGINE_SCENES_V1";
+
+const DEFAULT_SCENES = [
+    {
+        id: "scene-1",
+        title: "Introduction",
+        duration: 5,
+        dialogue: "",
+        caption: "Two friends found something strange.",
+        environment: "current",
+        prop: "none",
+        showA: true,
+        showB: true,
+        charAX: 245,
+        charBX: 485
+    },
+    {
+        id: "scene-2",
+        title: "Discovery",
+        duration: 6,
+        dialogue: "What does this button do?",
+        caption: "They discover a mysterious button.",
+        environment: "current",
+        prop: "yellow",
+        showA: true,
+        showB: true,
+        charAX: 245,
+        charBX: 485
+    },
+    {
+        id: "scene-3",
+        title: "Warning",
+        duration: 6,
+        dialogue: "Don't press it!",
+        caption: "But Sam has another idea...",
+        environment: "current",
+        prop: "yellow",
+        showA: true,
+        showB: true,
+        charAX: 245,
+        charBX: 485
+    },
+    {
+        id: "scene-4",
+        title: "Surprise",
+        duration: 7,
+        dialogue: "I pressed it!",
+        caption: "Something unexpected happens!",
+        environment: "current",
+        prop: "red",
+        showA: true,
+        showB: true,
+        charAX: 245,
+        charBX: 485
+    },
+    {
+        id: "scene-5",
+        title: "Ending",
+        duration: 6,
+        dialogue: "It was just the light switch!",
+        caption: "Sometimes curiosity is dangerous!",
+        environment: "current",
+        prop: "green",
+        showA: true,
+        showB: true,
+        charAX: 245,
+        charBX: 485
+    }
+];
+
+function loadScenes() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(SCENE_STORAGE_KEY));
+        if (Array.isArray(saved) && saved.length > 0) {
+            return saved.map((scene, index) => ({
+                ...DEFAULT_SCENES[index % DEFAULT_SCENES.length],
+                ...scene,
+                id: scene.id || "scene-" + index,
+                duration: clamp(Number(scene.duration) || 5, 1, 120),
+                charAX: clamp(Number(scene.charAX) || 245, 50, 670),
+                charBX: clamp(Number(scene.charBX) || 485, 50, 670)
+            }));
+        }
+    } catch (error) {
+        console.warn("Could not load saved scenes:", error);
+    }
+    return DEFAULT_SCENES.map(scene => ({ ...scene }));
+}
+
+let scenes = loadScenes();
+let selectedSceneIndex = 0;
+
+const sceneEditorElements = {
+    list: document.getElementById("sceneList"),
+    title: document.getElementById("sceneTitleInput"),
+    duration: document.getElementById("sceneDurationInput"),
+    dialogue: document.getElementById("sceneDialogueInput"),
+    caption: document.getElementById("sceneCaptionInput"),
+    environment: document.getElementById("sceneEnvironmentInput"),
+    prop: document.getElementById("scenePropInput"),
+    showA: document.getElementById("sceneShowAInput"),
+    showB: document.getElementById("sceneShowBInput"),
+    charAX: document.getElementById("sceneCharAXInput"),
+    charBX: document.getElementById("sceneCharBXInput"),
+    status: document.getElementById("sceneEditorStatus"),
+    total: document.getElementById("totalDurationDisplay"),
+    add: document.getElementById("addSceneBtn"),
+    remove: document.getElementById("deleteSceneBtn"),
+    up: document.getElementById("moveSceneUpBtn"),
+    down: document.getElementById("moveSceneDownBtn")
+};
+
+function saveScenes() {
+    try {
+        localStorage.setItem(SCENE_STORAGE_KEY, JSON.stringify(scenes));
+        return true;
+    } catch (error) {
+        console.error("Could not save scenes:", error);
+        sceneEditorElements.status.textContent = "Could not save scenes. Browser storage may be unavailable.";
+        return false;
+    }
+}
+
+function recalculateDuration() {
+    DURATION = scenes.reduce((total, scene) => total + clamp(Number(scene.duration) || 1, 1, 120), 0);
+    DURATION = Math.max(1, DURATION);
+    state.time = clamp(state.time, 0, DURATION);
+    timelineInput.max = String(DURATION);
+    sceneEditorElements.total.textContent = "Total duration: " + DURATION + " seconds";
+}
+
+function renderSceneList() {
+    sceneEditorElements.list.innerHTML = "";
+
+    scenes.forEach((scene, index) => {
+        const button = document.createElement("button");
+        const start = scenes.slice(0, index).reduce((sum, item) => sum + Number(item.duration), 0);
+        const end = start + Number(scene.duration);
+
+        button.type = "button";
+        button.className = index === selectedSceneIndex ? "active-scene" : "";
+        button.textContent = (index + 1) + ". " + scene.title + "  |  " + start + "–" + end + "s";
+        button.addEventListener("click", () => {
+            selectedSceneIndex = index;
+            syncSceneEditor();
+            state.time = start;
+            pause();
+            render();
+        });
+
+        sceneEditorElements.list.appendChild(button);
+    });
+}
+
+function syncSceneEditor() {
+    const scene = scenes[selectedSceneIndex];
+    if (!scene) return;
+
+    sceneEditorElements.title.value = scene.title;
+    sceneEditorElements.duration.value = scene.duration;
+    sceneEditorElements.dialogue.value = scene.dialogue;
+    sceneEditorElements.caption.value = scene.caption;
+    sceneEditorElements.environment.value = scene.environment;
+    sceneEditorElements.prop.value = scene.prop;
+    sceneEditorElements.showA.checked = scene.showA;
+    sceneEditorElements.showB.checked = scene.showB;
+    sceneEditorElements.charAX.value = scene.charAX;
+    sceneEditorElements.charBX.value = scene.charBX;
+
+    sceneEditorElements.remove.disabled = scenes.length <= 1;
+    sceneEditorElements.up.disabled = selectedSceneIndex === 0;
+    sceneEditorElements.down.disabled = selectedSceneIndex === scenes.length - 1;
+
+    renderSceneList();
+}
+
+function updateSelectedScene(field, value) {
+    const scene = scenes[selectedSceneIndex];
+    if (!scene) return;
+
+    if (field === "duration") {
+        value = clamp(Math.round(Number(value) || 1), 1, 120);
+        sceneEditorElements.duration.value = value;
+    }
+
+    if (field === "charAX" || field === "charBX") {
+        value = clamp(Math.round(Number(value) || 50), 50, 670);
+        sceneEditorElements[field].value = value;
+    }
+
+    scene[field] = value;
+
+    recalculateDuration();
+    saveScenes();
+    renderSceneList();
+    sceneEditorElements.status.textContent = "Updated: " + scene.title;
+    render();
+}
+
+sceneEditorElements.title.addEventListener("input", event => updateSelectedScene("title", event.target.value));
+sceneEditorElements.duration.addEventListener("change", event => updateSelectedScene("duration", event.target.value));
+sceneEditorElements.dialogue.addEventListener("input", event => updateSelectedScene("dialogue", event.target.value));
+sceneEditorElements.caption.addEventListener("input", event => updateSelectedScene("caption", event.target.value));
+sceneEditorElements.environment.addEventListener("change", event => updateSelectedScene("environment", event.target.value));
+sceneEditorElements.prop.addEventListener("change", event => updateSelectedScene("prop", event.target.value));
+sceneEditorElements.showA.addEventListener("change", event => updateSelectedScene("showA", event.target.checked));
+sceneEditorElements.showB.addEventListener("change", event => updateSelectedScene("showB", event.target.checked));
+sceneEditorElements.charAX.addEventListener("change", event => updateSelectedScene("charAX", event.target.value));
+sceneEditorElements.charBX.addEventListener("change", event => updateSelectedScene("charBX", event.target.value));
+
+sceneEditorElements.add.addEventListener("click", () => {
+    const source = scenes[selectedSceneIndex] || DEFAULT_SCENES[0];
+    const newScene = {
+        ...source,
+        id: "scene-" + Date.now() + "-" + Math.random().toString(16).slice(2),
+        title: "New Scene",
+        duration: 5,
+        dialogue: "",
+        caption: "",
+        environment: "current",
+        prop: "none"
+    };
+
+    scenes.splice(selectedSceneIndex + 1, 0, newScene);
+    selectedSceneIndex++;
+    recalculateDuration();
+    saveScenes();
+    syncSceneEditor();
+    sceneEditorElements.status.textContent = "New scene added.";
+    render();
+});
+
+sceneEditorElements.remove.addEventListener("click", () => {
+    if (scenes.length <= 1) return;
+    scenes.splice(selectedSceneIndex, 1);
+    selectedSceneIndex = Math.min(selectedSceneIndex, scenes.length - 1);
+    recalculateDuration();
+    saveScenes();
+    syncSceneEditor();
+    sceneEditorElements.status.textContent = "Scene deleted.";
+    render();
+});
+
+sceneEditorElements.up.addEventListener("click", () => {
+    if (selectedSceneIndex <= 0) return;
+    [scenes[selectedSceneIndex - 1], scenes[selectedSceneIndex]] = [scenes[selectedSceneIndex], scenes[selectedSceneIndex - 1]];
+    selectedSceneIndex--;
+    recalculateDuration();
+    saveScenes();
+    syncSceneEditor();
+    sceneEditorElements.status.textContent = "Scene moved up.";
+    render();
+});
+
+sceneEditorElements.down.addEventListener("click", () => {
+    if (selectedSceneIndex >= scenes.length - 1) return;
+    [scenes[selectedSceneIndex + 1], scenes[selectedSceneIndex]] = [scenes[selectedSceneIndex], scenes[selectedSceneIndex + 1]];
+    selectedSceneIndex++;
+    recalculateDuration();
+    saveScenes();
+    syncSceneEditor();
+    sceneEditorElements.status.textContent = "Scene moved down.";
+    render();
+});
+
+function getSceneAtTime(time) {
+    let start = 0;
+    for (let index = 0; index < scenes.length; index++) {
+        const scene = scenes[index];
+        const end = start + Number(scene.duration);
+        if (time < end || index === scenes.length - 1) {
+            return { scene, index, start, end };
+        }
+        start = end;
+    }
+    return { scene: scenes[0], index: 0, start: 0, end: scenes[0].duration };
+}
+
+function drawSceneProp(prop) {
+    if (!prop || prop === "none") return;
+
+    const buttonColor = prop === "red" ? "#ff4b3e" : prop === "green" ? "#30b66a" : "#273d56";
+    roundedRect(300, 610, 120, 95, 15, "#e6b84c");
+    roundedRect(325, 630, 70, 55, 8, buttonColor);
+    ellipse(360, 657, prop === "yellow" ? 8 : 18, prop === "yellow" ? 8 : 18, prop === "yellow" ? "#ffffff" : buttonColor);
+}
+
+function drawStory() {
+    updateCharacters();
+
+    const current = getSceneAtTime(state.time);
+    const scene = current.scene;
+    const originalPreset = environment.preset;
+
+    if (scene.environment && scene.environment !== "current") {
+        environment.preset = scene.environment;
+    }
+
+    drawBackground();
+    environment.preset = originalPreset;
+
+    const characterA = { ...state.characterA, x: scene.charAX, y: 880 };
+    const characterB = { ...state.characterB, x: scene.charBX, y: 880 };
+
+    if (scene.showA) drawCharacter(characterA, COLORS.shirtA, "ALEX");
+    if (scene.showB) drawCharacter(characterB, COLORS.shirtB, "SAM");
+
+    drawSceneProp(scene.prop);
+
+    if (scene.dialogue && scene.dialogue.trim()) {
+        const speakerX = scene.showB ? scene.charBX : scene.charAX;
+        drawSpeechBubble(scene.dialogue, clamp(speakerX, 240, 480), 490);
+    }
+
+    if (scene.caption && scene.caption.trim()) {
+        drawCaption(scene.caption);
+    }
+
+    roundedRect(55, 90, 610, 75, 18, "#172538cc");
+    text(scene.title.toUpperCase(), 360, 137, 30, "#ffffff");
+
+    sceneInfo.textContent =
+        "Scene " + (current.index + 1) + " of " + scenes.length + " — " + scene.title +
+        " (" + scene.duration + " seconds)";
+}
+
+function updateInterface() {
+    const current = Math.floor(state.time);
+    const total = Math.floor(DURATION);
+    const currentTime = String(Math.floor(current / 60)).padStart(2, "0") + ":" + String(current % 60).padStart(2, "0");
+    const totalTime = String(Math.floor(total / 60)).padStart(2, "0") + ":" + String(total % 60).padStart(2, "0");
+
+    timeDisplay.textContent = currentTime + " / " + totalTime;
+    timelineInput.max = String(DURATION);
+    timelineInput.value = state.time;
+
+    statusDisplay.textContent =
+        state.exporting ? "EXPORTING" :
+        state.playing ? "PLAYING" : "READY";
+}
+
+recalculateDuration();
+syncSceneEditor();
+
+/* =========================================================
+   INITIALIZATION
+========================================================= */
+
+render();
+
+console.log(
+    "2D VECTOR ENGINE INITIALIZED"
+);
+
+===========================================================================
+FILE 6: style.css
+===========================================================================
+
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    font-family: Arial, Helvetica, sans-serif;
+    color: #e8edf5;
+    background: #10141d;
+}
+
+body {
+    min-height: 100vh;
+    background: #10141d;
+}
+
+button {
+    border: 1px solid #384255;
+    border-radius: 7px;
+    padding: 11px 16px;
+    background: #222b3a;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #344258;
+}
+
+button.primary {
+    background: #1769df;
+    border-color: #1769df;
+}
+
+button.primary:hover {
+    background: #3182f5;
+}
+
+#app {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    min-height: 76px;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: #181f2c;
+    border-bottom: 1px solid #30394a;
+}
+
+.topbar h1 {
+    font-size: 19px;
+    letter-spacing: 1.5px;
+}
+
+.topbar p {
+    margin-top: 5px;
+    color: #8d9bb0;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+}
+
+.header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 20px;
+    padding: 20px;
+}
+
+.preview-panel,
+.settings-panel {
+    min-width: 0;
+    background: #181f2c;
+    border: 1px solid #30394a;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.panel-heading {
+    height: 45px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #30394a;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+#status {
+    color: #57d99b;
+}
+
+.stage {
+    min-height: 650px;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background:
+        linear-gradient(45deg, #202938 25%, transparent 25%),
+        linear-gradient(-45deg, #202938 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #202938 75%),
+        linear-gradient(-45deg, transparent 75%, #202938 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+}
+
+#storyCanvas {
+    display: block;
+    width: auto;
+    height: min(75vh, 760px);
+    max-width: 100%;
+    aspect-ratio: 9 / 16;
+    background: #8dc8f3;
+    border: 1px solid #46556c;
+    border-radius: 4px;
+    box-shadow: 0 15px 50px #0008;
+}
+
+.transport {
+    min-height: 55px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    border-top: 1px solid #30394a;
+}
+
+#timeDisplay {
+    min-width: 110px;
+    font-size: 12px;
+    color: #b6c3d5;
+    font-variant-numeric: tabular-nums;
+}
+
+#timeline {
+    width: 100%;
+    accent-color: #3688ff;
+    cursor: pointer;
+}
+
+.settings-panel {
+    padding: 20px;
+}
+
+.settings-panel h2 {
+    margin: 5px 0 20px;
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+.settings-panel label {
+    display: block;
+    margin: 16px 0 7px;
+    color: #91a0b5;
+    font-size: 11px;
+}
+
+.setting-value {
+    padding: 11px;
+    background: #222b3a;
+    border: 1px solid #364257;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.settings-panel select,
+.settings-panel input[type="color"] {
+    display: block;
+    width: 100%;
+    min-height: 38px;
+    padding: 6px;
+    color: #ffffff;
+    background: #222b3a;
+    border: 1px solid #364257;
+    border-radius: 6px;
+}
+
+.settings-panel input[type="color"] {
+    cursor: pointer;
+}
+
+.settings-panel hr {
+    margin: 24px 0;
+    border: 0;
+    border-top: 1px solid #30394a;
+}
+
+#sceneInfo,
+#exportStatus {
+    padding: 12px;
+    margin-top: 10px;
+    background: #222b3a;
+    border-radius: 6px;
+    color: #b6c3d5;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+#exportStatus {
+    color: #57d99b;
+}
+
+footer {
+    padding: 14px 20px;
+    text-align: center;
+    color: #718096;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    border-top: 1px solid #30394a;
+}
+
+.scene-editor {
+    margin-top: 18px;
+}
+
+.scene-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 12px;
+}
+
+.scene-list button {
+    width: 100%;
+    text-align: left;
+    padding: 10px;
+    font-size: 11px;
+}
+
+.scene-list button.active-scene {
+    background: #1769df;
+    border-color: #4d96ff;
+}
+
+.scene-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 16px;
+}
+
+.scene-actions button {
+    padding: 9px 5px;
+    font-size: 10px;
+}
+
+.scene-fields input,
+.scene-fields select {
+    display: block;
+    width: 100%;
+    min-height: 38px;
+    padding: 8px;
+    color: #ffffff;
+    background: #222b3a;
+    border: 1px solid #364257;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.scene-fields input:focus,
+.scene-fields select:focus {
+    outline: 1px solid #3688ff;
+}
+
+.scene-character-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.scene-character-options label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    color: #b6c3d5;
+}
+
+.scene-character-options input {
+    width: 16px;
+    min-height: 16px;
+    margin: 0;
+    accent-color: #3688ff;
+}
+
+.scene-editor-status {
+    margin-top: 10px;
+    padding: 9px;
+    background: #222b3a;
+    border-radius: 6px;
+    color: #57d99b;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+@media (max-width: 850px) {
+    .workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .settings-panel {
+        min-height: 300px;
+    }
+
+    .stage {
+        min-height: 500px;
+    }
+
+    #storyCanvas {
+        height: min(70vh, 650px);
+    }
+}
+
+@media (max-width: 560px) {
+    .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .header-actions {
+        width: 100%;
+    }
+
+    .header-actions button {
+        flex: 1;
+    }
+
+    .workspace {
+        padding: 10px;
+        gap: 10px;
+    }
+
+    .stage {
+        min-height: 400px;
+        padding: 10px;
+    }
+
+    #storyCanvas {
+        height: 65vh;
+    }
+}

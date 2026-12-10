@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2D Vector Engine - Character Builder</title>
+    <link rel="stylesheet" href="character-builder.css">
+</head>
+<body>
+
+    <header class="topbar">
+        <div>
+            <h1>Character Builder</h1>
+            <p>Create and save reusable cartoon characters</p>
+        </div>
+
+        <a href="index.html" class="back-button">
+            Back to Animation Engine
+        </a>
+    </header>
+
+    <main class="workspace">
+
+        <section class="preview-panel">
+            <div class="panel-heading">
+                <h2>Character Preview</h2>
+                <span id="previewStatus">Live Preview</span>
+            </div>
+
+            <div class="character-stage">
+                <div id="characterPreview"></div>
+            </div>
+
+            <div class="preview-actions">
+                <button id="resetButton">Reset Design</button>
+                <button id="saveButton" class="primary-button">
+                    Save Character
+                </button>
+            </div>
+
+            <div class="animation-controls">
+                <h3>Animation Preview</h3>
+                <div class="animation-buttons">
+                    <button id="animationPlayButton" class="primary-button">PLAY ANIMATION</button>
+                    <button id="animationStopButton">STOP ANIMATION</button>
+                </div>
+                <label for="animationSpeed">Animation Speed</label>
+                <select id="animationSpeed">
+                    <option value="0.5">0.5x - Slow</option>
+                    <option value="1" selected>1x - Normal</option>
+                    <option value="1.5">1.5x - Fast</option>
+                </select>
+            </div>
+        </section>
+
+        <section class="editor-panel">
+
+            <div class="editor-section">
+                <h2>Character Details</h2>
+
+                <label for="characterName">Character Name</label>
+                <input
+                    type="text"
+                    id="characterName"
+                    placeholder="Enter character name"
+                    value="Character 1"
+                >
+            </div>
+
+            <div class="editor-section">
+                <h2>Appearance</h2>
+
+                <label for="skinColor">Skin Color</label>
+                <select id="skinColor">
+                    <option value="#f2c6a0">Light</option>
+                    <option value="#d99a6c">Medium</option>
+                    <option value="#a96845">Brown</option>
+                    <option value="#75452f">Dark</option>
+                </select>
+
+                <label for="hairColor">Hair Color</label>
+                <input type="color" id="hairColor" value="#302018">
+
+                <label for="hairStyle">Hair Style</label>
+                <select id="hairStyle">
+                    <option value="short">Short</option>
+                    <option value="spiky">Spiky</option>
+                    <option value="long">Long</option>
+                    <option value="bald">Bald</option>
+                </select>
+
+                <label for="shirtColor">Shirt Color</label>
+                <input type="color" id="shirtColor" value="#2878c8">
+
+                <label for="pantsColor">Pants Color</label>
+                <input type="color" id="pantsColor" value="#303b59">
+
+                <label for="eyeColor">Eye Color</label>
+                <input type="color" id="eyeColor" value="#292929">
+            </div>
+
+            <div class="editor-section">
+                <h2>Body &amp; Pose</h2>
+
+                <label for="bodyType">Body Type</label>
+                <select id="bodyType">
+                    <option value="slim">Slim</option>
+                    <option value="average" selected>Average</option>
+                    <option value="stocky">Stocky</option>
+                </select>
+
+                <label>Character Pose</label>
+                <div class="expression-buttons pose-buttons">
+                    <button data-pose="standing">Standing</button>
+                    <button data-pose="walking">Walking</button>
+                    <button data-pose="running">Running</button>
+                    <button data-pose="sitting">Sitting</button>
+                </div>
+            </div>
+
+            <div class="editor-section">
+                <h2>Expression</h2>
+
+                <div class="expression-buttons">
+                    <button data-expression="happy">Happy</button>
+                    <button data-expression="sad">Sad</button>
+                    <button data-expression="angry">Angry</button>
+                    <button data-expression="surprised">Surprised</button>
+                </div>
+            </div>
+
+            <div class="editor-section">
+                <h2>Saved Characters</h2>
+                <div id="savedCharacters">
+                    <p class="empty-message">
+                        No saved characters yet.
+                    </p>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="character-builder.js"></script>
+</body>
+</html>

@@ -1,0 +1,361 @@
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    font-family: Arial, Helvetica, sans-serif;
+    color: #e8edf5;
+    background: #10141d;
+}
+
+body {
+    min-height: 100vh;
+    background: #10141d;
+}
+
+button {
+    border: 1px solid #384255;
+    border-radius: 7px;
+    padding: 11px 16px;
+    background: #222b3a;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #344258;
+}
+
+button.primary {
+    background: #1769df;
+    border-color: #1769df;
+}
+
+button.primary:hover {
+    background: #3182f5;
+}
+
+#app {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    min-height: 76px;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: #181f2c;
+    border-bottom: 1px solid #30394a;
+}
+
+.topbar h1 {
+    font-size: 19px;
+    letter-spacing: 1.5px;
+}
+
+.topbar p {
+    margin-top: 5px;
+    color: #8d9bb0;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+}
+
+.header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 20px;
+    padding: 20px;
+}
+
+.preview-panel,
+.settings-panel {
+    min-width: 0;
+    background: #181f2c;
+    border: 1px solid #30394a;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.panel-heading {
+    height: 45px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #30394a;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+#status {
+    color: #57d99b;
+}
+
+.stage {
+    min-height: 650px;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background:
+        linear-gradient(45deg, #202938 25%, transparent 25%),
+        linear-gradient(-45deg, #202938 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #202938 75%),
+        linear-gradient(-45deg, transparent 75%, #202938 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+}
+
+#storyCanvas {
+    display: block;
+    width: auto;
+    height: min(75vh, 760px);
+    max-width: 100%;
+    aspect-ratio: 9 / 16;
+    background: #8dc8f3;
+    border: 1px solid #46556c;
+    border-radius: 4px;
+    box-shadow: 0 15px 50px #0008;
+}
+
+.transport {
+    min-height: 55px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    border-top: 1px solid #30394a;
+}
+
+#timeDisplay {
+    min-width: 110px;
+    font-size: 12px;
+    color: #b6c3d5;
+    font-variant-numeric: tabular-nums;
+}
+
+#timeline {
+    width: 100%;
+    accent-color: #3688ff;
+    cursor: pointer;
+}
+
+.settings-panel {
+    padding: 20px;
+}
+
+.settings-panel h2 {
+    margin: 5px 0 20px;
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+.settings-panel label {
+    display: block;
+    margin: 16px 0 7px;
+    color: #91a0b5;
+    font-size: 11px;
+}
+
+.setting-value {
+    padding: 11px;
+    background: #222b3a;
+    border: 1px solid #364257;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.settings-panel select,
+.settings-panel input[type="color"] {
+    display: block;
+    width: 100%;
+    min-height: 38px;
+    padding: 6px;
+    color: #ffffff;
+    background: #222b3a;
+    border: 1px solid #364257;
+    border-radius: 6px;
+}
+
+.settings-panel input[type="color"] {
+    cursor: pointer;
+}
+
+.settings-panel hr {
+    margin: 24px 0;
+    border: 0;
+    border-top: 1px solid #30394a;
+}
+
+#sceneInfo,
+#exportStatus {
+    padding: 12px;
+    margin-top: 10px;
+    background: #222b3a;
+    border-radius: 6px;
+    color: #b6c3d5;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+#exportStatus {
+    color: #57d99b;
+}
+
+footer {
+    padding: 14px 20px;
+    text-align: center;
+    color: #718096;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    border-top: 1px solid #30394a;
+}
+
+.scene-editor {
+    margin-top: 18px;
+}
+
+.scene-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 12px;
+}
+
+.scene-list button {
+    width: 100%;
+    text-align: left;
+    padding: 10px;
+    font-size: 11px;
+}
+
+.scene-list button.active-scene {
+    background: #1769df;
+    border-color: #4d96ff;
+}
+
+.scene-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 16px;
+}
+
+.scene-actions button {
+    padding: 9px 5px;
+    font-size: 10px;
+}
+
+.scene-fields input,
+.scene-fields select {
+    display: block;
+    width: 100%;
+    min-height: 38px;
+    padding: 8px;
+    color: #ffffff;
+    background: #222b3a;
+    border: 1px solid #364257;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.scene-fields input:focus,
+.scene-fields select:focus {
+    outline: 1px solid #3688ff;
+}
+
+.scene-character-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.scene-character-options label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    color: #b6c3d5;
+}
+
+.scene-character-options input {
+    width: 16px;
+    min-height: 16px;
+    margin: 0;
+    accent-color: #3688ff;
+}
+
+.scene-editor-status {
+    margin-top: 10px;
+    padding: 9px;
+    background: #222b3a;
+    border-radius: 6px;
+    color: #57d99b;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+@media (max-width: 850px) {
+    .workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .settings-panel {
+        min-height: 300px;
+    }
+
+    .stage {
+        min-height: 500px;
+    }
+
+    #storyCanvas {
+        height: min(70vh, 650px);
+    }
+}
+
+@media (max-width: 560px) {
+    .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .header-actions {
+        width: 100%;
+    }
+
+    .header-actions button {
+        flex: 1;
+    }
+
+    .workspace {
+        padding: 10px;
+        gap: 10px;
+    }
+
+    .stage {
+        min-height: 400px;
+        padding: 10px;
+    }
+
+    #storyCanvas {
+        height: 65vh;
+    }
+}

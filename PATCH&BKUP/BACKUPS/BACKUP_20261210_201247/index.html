@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2D Vector Cartoon Engine</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+    <div id="app">
+
+        <header class="topbar">
+            <div>
+                <h1>2D VECTOR ENGINE</h1>
+                <p>PROCEDURAL CARTOON STORY PRODUCTION</p>
+            </div>
+
+            <div class="header-actions">
+                <button id="playBtn">PLAY</button>
+                <button id="pauseBtn">PAUSE</button>
+                <button id="resetBtn">RESET</button>
+                <button id="exportBtn" class="primary">EXPORT WEBM</button>
+            </div>
+        </header>
+
+        <main class="workspace">
+
+            <section class="preview-panel">
+
+                <div class="panel-heading">
+                    <span>LIVE STORY PREVIEW</span>
+                    <span id="status">READY</span>
+                </div>
+
+                <div class="stage">
+                    <canvas
+                        id="storyCanvas"
+                        width="720"
+                        height="1280">
+                    </canvas>
+                </div>
+
+                <div class="transport">
+                    <span id="timeDisplay">00:00 / 00:30</span>
+                    <input
+                        id="timeline"
+                        type="range"
+                        min="0"
+                        max="30"
+                        step="0.1"
+                        value="0">
+                </div>
+
+            </section>
+
+            <aside class="settings-panel">
+
+                <h2>STORY SETTINGS</h2>
+
+                <label>Story title</label>
+                <div class="setting-value">
+                    THE WRONG BUTTON
+                </div>
+
+                <label>Animation engine</label>
+                <div class="setting-value">
+                    Canvas 2D + GSAP
+                </div>
+
+                <label>Resolution</label>
+                <div class="setting-value">
+                    720 × 1280
+                </div>
+
+                <label>Frame rate</label>
+                <div class="setting-value">
+                    30 FPS
+                </div>
+
+                <label>Duration</label>
+                <div class="setting-value">
+                    30 Seconds
+                </div>
+
+                <hr>
+
+                <h2>SCENE INFORMATION</h2>
+
+                <div id="sceneInfo">
+                    Scene 1 — The Question
+                </div>
+
+                <div id="exportStatus">
+                    Ready to export.
+                </div>
+
+            </aside>
+
+        </main>
+
+        <footer>
+            PROCEDURAL VECTOR STORY GENERATOR
+        </footer>
+
+    </div>
+
+    <script type="module" src="./main.js"></script>
+
+</body>
+</html>

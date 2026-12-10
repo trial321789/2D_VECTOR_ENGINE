@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2D Vector Cartoon Engine</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+    <div id="app">
+
+        <header class="topbar">
+            <div>
+                <h1>2D VECTOR ENGINE</h1>
+                <p>PROCEDURAL CARTOON STORY PRODUCTION</p>
+            </div>
+
+            <div class="header-actions">
+                <button id="playBtn">PLAY</button>
+                <button id="pauseBtn">PAUSE</button>
+                <button id="resetBtn">RESET</button>
+                <button id="exportBtn" class="primary">EXPORT WEBM</button>
+            </div>
+        </header>
+
+        <main class="workspace">
+
+            <section class="preview-panel">
+
+                <div class="panel-heading">
+                    <span>LIVE STORY PREVIEW</span>
+                    <span id="status">READY</span>
+                </div>
+
+                <div class="stage">
+                    <canvas
+                        id="storyCanvas"
+                        width="720"
+                        height="1280">
+                    </canvas>
+                </div>
+
+                <div class="transport">
+                    <span id="timeDisplay">00:00 / 00:30</span>
+                    <input
+                        id="timeline"
+                        type="range"
+                        min="0"
+                        max="30"
+                        step="0.1"
+                        value="0">
+                </div>
+
+            </section>
+
+            <aside class="settings-panel">
+
+                <h2>STORY SETTINGS</h2>
+
+                <label>Story title</label>
+                <div class="setting-value">
+                    THE WRONG BUTTON
+                </div>
+
+                <label>Animation engine</label>
+                <div class="setting-value">
+                    Canvas 2D + GSAP
+                </div>
+
+                <label for="environmentPreset">Environment</label>
+                <select id="environmentPreset" class="setting-value">
+                    <option value="countryside">Countryside</option>
+                    <option value="village">Village</option>
+                    <option value="city">City</option>
+                    <option value="forest">Forest</option>
+                    <option value="park">Park</option>
+                    <option value="room">Room</option>
+                </select>
+
+                <label for="environmentSky">Sky / Wall Colour</label>
+                <input id="environmentSky" type="color" value="#79c5ef">
+
+                <label for="environmentGround">Ground Colour</label>
+                <input id="environmentGround" type="color" value="#7bbd59">
+
+                <label>Resolution</label>
+                <div class="setting-value">
+                    720 × 1280
+                </div>
+
+                <label>Frame rate</label>
+                <div class="setting-value">
+                    30 FPS
+                </div>
+
+                <label>Duration</label>
+                <div class="setting-value">
+                    30 Seconds
+                </div>
+
+                <hr>
+
+                <h2>SCENE INFORMATION</h2>
+
+                <div id="sceneInfo">
+                    Scene 1 — The Question
+                </div>
+
+                <div id="exportStatus">
+                    Ready to export.
+                </div>
+
+                <hr>
+
+                <section id="sceneEditor" class="scene-editor">
+                    <h2>SCENE EDITOR</h2>
+
+                    <div id="sceneList" class="scene-list"></div>
+
+                    <div class="scene-actions">
+                        <button id="addSceneBtn" type="button">+ ADD</button>
+                        <button id="deleteSceneBtn" type="button">DELETE</button>
+                        <button id="moveSceneUpBtn" type="button">UP</button>
+                        <button id="moveSceneDownBtn" type="button">DOWN</button>
+                    </div>
+
+                    <div class="scene-fields">
+                        <label for="sceneTitleInput">Scene title</label>
+                        <input id="sceneTitleInput" type="text" maxlength="60" value="Introduction">
+
+                        <label for="sceneDurationInput">Duration (seconds)</label>
+                        <input id="sceneDurationInput" type="number" min="1" max="120" step="1" value="5">
+
+                        <label for="sceneDialogueInput">Dialogue</label>
+                        <input id="sceneDialogueInput" type="text" maxlength="100" placeholder="Enter dialogue">
+
+                        <label for="sceneCaptionInput">Caption</label>
+                        <input id="sceneCaptionInput" type="text" maxlength="100" placeholder="Enter caption">
+
+                        <label for="sceneEnvironmentInput">Scene background</label>
+                        <select id="sceneEnvironmentInput">
+                            <option value="current">Use global environment</option>
+                            <option value="countryside">Countryside</option>
+                            <option value="village">Village</option>
+                            <option value="city">City</option>
+                            <option value="forest">Forest</option>
+                            <option value="park">Park</option>
+                            <option value="room">Room</option>
+                        </select>
+
+                        <label for="scenePropInput">Story prop</label>
+                        <select id="scenePropInput">
+                            <option value="none">None</option>
+                            <option value="yellow">Yellow button</option>
+                            <option value="red">Red button</option>
+                            <option value="green">Green button</option>
+                        </select>
+
+                        <div class="scene-character-options">
+                            <label><input id="sceneShowAInput" type="checkbox" checked> Show Character A</label>
+                            <label><input id="sceneShowBInput" type="checkbox" checked> Show Character B</label>
+                        </div>
+
+                        <label for="sceneCharAXInput">Character A horizontal position (0–720)</label>
+                        <input id="sceneCharAXInput" type="number" min="50" max="670" value="245">
+
+                        <label for="sceneCharBXInput">Character B horizontal position (0–720)</label>
+                        <input id="sceneCharBXInput" type="number" min="50" max="670" value="485">
+                    </div>
+
+                    <p id="sceneEditorStatus" class="scene-editor-status">Scene editor ready.</p>
+                    <p id="totalDurationDisplay" class="scene-editor-status">Total duration: 30 seconds</p>
+                </section>
+
+            </aside>
+
+        </main>
+
+        <footer>
+            PROCEDURAL VECTOR STORY GENERATOR
+        </footer>
+
+    </div>
+
+    <script type="module" src="./main.js"></script>
+
+</body>
+</html>

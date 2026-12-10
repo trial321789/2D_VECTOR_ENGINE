@@ -1,0 +1,1248 @@
+
+/* =========================================================
+   2D VECTOR CARTOON ENGINE
+   Version: 1.0
+   Renderer: HTML Canvas 2D
+   Animation: GSAP
+   Output: WebM
+========================================================= */
+
+const canvas = document.getElementById("storyCanvas");
+const ctx = canvas.getContext("2d");
+
+const playBtn = document.getElementById("playBtn");
+const pauseBtn = document.getElementById("pauseBtn");
+const resetBtn = document.getElementById("resetBtn");
+const exportBtn = document.getElementById("exportBtn");
+
+const timelineInput = document.getElementById("timeline");
+const timeDisplay = document.getElementById("timeDisplay");
+const statusDisplay = document.getElementById("status");
+const sceneInfo = document.getElementById("sceneInfo");
+const exportStatus = document.getElementById("exportStatus");
+
+const environmentPresetInput = document.getElementById("environmentPreset");
+const environmentSkyInput = document.getElementById("environmentSky");
+const environmentGroundInput = document.getElementById("environmentGround");
+
+const ENVIRONMENT_STORAGE_KEY = "VECTOR_ENGINE_ENVIRONMENT_V1";
+
+const DEFAULT_ENVIRONMENT = {
+    preset: "countryside",
+    sky: "#79c5ef",
+    ground: "#7bbd59"
+};
+
+function loadEnvironment() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(ENVIRONMENT_STORAGE_KEY));
+        return saved && typeof saved === "object"
+            ? { ...DEFAULT_ENVIRONMENT, ...saved }
+            : { ...DEFAULT_ENVIRONMENT };
+    } catch (error) {
+        console.warn("Could not load environment settings:", error);
+        return { ...DEFAULT_ENVIRONMENT };
+    }
+}
+
+const environment = loadEnvironment();
+
+function saveEnvironment() {
+    try {
+        localStorage.setItem(
+            ENVIRONMENT_STORAGE_KEY,
+            JSON.stringify(environment)
+        );
+    } catch (error) {
+        console.warn("Could not save environment settings:", error);
+    }
+}
+
+function syncEnvironmentControls() {
+    environmentPresetInput.value = environment.preset;
+    environmentSkyInput.value = environment.sky;
+    environmentGroundInput.value = environment.ground;
+}
+
+function updateEnvironment(preset, sky, ground) {
+    environment.preset = preset;
+    environment.sky = sky;
+    environment.ground = ground;
+    saveEnvironment();
+    render();
+    exportStatus.textContent = "Environment updated and saved.";
+}
+
+syncEnvironmentControls();
+
+const WIDTH = 720;
+const HEIGHT = 1280;
+const FPS = 30;
+let DURATION = 30;
+
+const state = {
+    time: 0,
+    playing: false,
+    exporting: false,
+    lastFrame: 0,
+    recorder: null,
+    chunks: [],
+    cameraZoom: 1,
+    cameraX: 0,
+    characterA: {
+        x: 245,
+        y: 880,
+        walk: 0,
+        arm: 0,
+        blink: 0
+    },
+    characterB: {
+        x: 485,
+        y: 880,
+        walk: 0,
+        arm: 0,
+        blink: 0
+    }
+};
+
+const COLORS = {
+    skyTop: "#79c5ef",
+    skyBottom: "#e3f5fc",
+    grass: "#7bbd59",
+    grassDark: "#57964a",
+    road: "#777b7d",
+    roadEdge: "#555b5d",
+    skin: "#f2bd91",
+    ink: "#253344",
+    shirtA: "#e75e49",
+    shirtB: "#3978d5"
+};
+
+const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+function easeInOut(t) {
+    return t < 0.5
+        ? 2 * t * t
+        : 1 - Math.pow(-2 * t + 2, 2) / 2;
+}
+
+function smoothMove(start, end, t) {
+    return start + (end - start) * easeInOut(clamp(t, 0, 1));
+}
+
+function sceneProgress(start, end) {
+    return clamp((state.time - start) / (end - start), 0, 1);
+}
+
+function roundedRect(x, y, w, h, r, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    ctx.fill();
+}
+
+function ellipse(x, y, rx, ry, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+function line(x1, y1, x2, y2, color, width = 5) {
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = "round";
+    ctx.stroke();
+}
+
+function text(value, x, y, size, color, weight = "bold") {
+    ctx.fillStyle = color;
+    ctx.font = `${weight} ${size}px Arial`;
+    ctx.textAlign = "center";
+    ctx.fillText(value, x, y);
+}
+
+/* =========================================================
+   BACKGROUND
+========================================================= */
+
+function drawCloud(x, y, scale = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    ellipse(0, 0, 55, 23, "#ffffff");
+    ellipse(-28, 5, 30, 20, "#ffffff");
+    ellipse(25, -8, 32, 28, "#ffffff");
+    ellipse(52, 5, 24, 18, "#ffffff");
+
+    ctx.restore();
+}
+
+function drawTree(x, y, scale = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    roundedRect(-12, -100, 24, 110, 8, "#805337");
+
+    ellipse(0, -125, 55, 55, "#4e9d53");
+    ellipse(-35, -105, 38, 38, "#67b75e");
+    ellipse(35, -105, 40, 42, "#3f8e4b");
+    ellipse(-8, -155, 37, 35, "#70bf66");
+
+    ctx.restore();
+}
+
+function drawEnvironmentPreset() {
+    const preset = environment.preset;
+    const skyColor = environment.sky;
+    const groundColor = environment.ground;
+
+    if (preset === "countryside") return false;
+
+    ctx.fillStyle = skyColor;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+    const groundY = preset === "room" ? 760 : 690;
+
+    if (preset === "room") {
+        ctx.fillStyle = groundColor;
+        ctx.fillRect(0, groundY, WIDTH, HEIGHT - groundY);
+
+        ctx.fillStyle = "#f3d9b5";
+        ctx.fillRect(70, 170, 190, 250);
+        ctx.fillStyle = "#83c9ef";
+        ctx.fillRect(88, 188, 154, 214);
+        line(165, 188, 165, 402, "#ffffff", 8);
+        line(88, 295, 242, 295, "#ffffff", 8);
+
+        roundedRect(390, 570, 230, 120, 15, "#9b6746");
+        roundedRect(415, 500, 180, 80, 14, "#d69b68");
+        return true;
+    }
+
+    ctx.fillStyle = groundColor;
+    ctx.fillRect(0, groundY, WIDTH, HEIGHT - groundY);
+
+    if (preset === "city") {
+        const buildingColors = ["#8797aa", "#b6a18e", "#71849b", "#d0b48d"];
+        for (let i = 0; i < 6; i++) {
+            const x = i * 125 - 5;
+            const height = 180 + ((i * 67) % 190);
+            roundedRect(x, groundY - height, 112, height, 5, buildingColors[i % buildingColors.length]);
+            for (let row = 0; row < 4; row++) {
+                for (let col = 0; col < 2; col++) {
+                    roundedRect(x + 18 + col * 48, groundY - height + 25 + row * 42, 24, 27, 3, "#f8df9a");
+                }
+            }
+        }
+        ctx.fillStyle = "#555c68";
+        ctx.fillRect(0, 900, WIDTH, 380);
+        line(0, 1080, WIDTH, 1080, "#f6e7a2", 7);
+        return true;
+    }
+
+    if (preset === "village") {
+        for (let i = 0; i < 4; i++) {
+            const x = 35 + i * 175;
+            roundedRect(x, 490, 145, 190, 8, i % 2 ? "#e5c08b" : "#d99c72");
+            ctx.fillStyle = "#9b5140";
+            ctx.beginPath();
+            ctx.moveTo(x - 15, 500);
+            ctx.lineTo(x + 72, 405);
+            ctx.lineTo(x + 160, 500);
+            ctx.closePath();
+            ctx.fill();
+            roundedRect(x + 52, 555, 42, 125, 5, "#714b36");
+            roundedRect(x + 12, 525, 32, 38, 4, "#9bd4ee");
+        }
+        return true;
+    }
+
+    if (preset === "forest" || preset === "park") {
+        for (let i = 0; i < 9; i++) {
+            const x = 35 + i * 82;
+            const y = 610 + (i % 3) * 30;
+            roundedRect(x - 9, y - 90, 18, 115, 5, "#795337");
+            ellipse(x, y - 120, 45, 55, preset === "forest" ? "#246d3d" : "#4d9d50");
+            ellipse(x - 23, y - 105, 30, 35, "#69b85f");
+        }
+        if (preset === "park") {
+            ctx.fillStyle = "#c7b28a";
+            ctx.beginPath();
+            ctx.moveTo(270, 700);
+            ctx.lineTo(450, 700);
+            ctx.lineTo(720, 1280);
+            ctx.lineTo(0, 1280);
+            ctx.closePath();
+            ctx.fill();
+            roundedRect(500, 780, 150, 18, 7, "#8b5d3c");
+            roundedRect(515, 740, 120, 45, 8, "#b47a4c");
+        }
+        return true;
+    }
+
+    return false;
+}
+
+function drawBackground() {
+    if (drawEnvironmentPreset()) return;
+    const sky = ctx.createLinearGradient(0, 0, 0, 850);
+    sky.addColorStop(0, COLORS.skyTop);
+    sky.addColorStop(1, COLORS.skyBottom);
+
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+    // Sun
+    ellipse(570, 160, 65, 65, "#ffdc79");
+
+    drawCloud(130, 190, 1.1);
+    drawCloud(430, 270, 0.8);
+
+    // Distant hills
+    ctx.fillStyle = "#a1d28a";
+    ctx.beginPath();
+    ctx.moveTo(0, 640);
+    ctx.quadraticCurveTo(170, 420, 340, 630);
+    ctx.quadraticCurveTo(530, 400, 720, 620);
+    ctx.lineTo(720, 900);
+    ctx.lineTo(0, 900);
+    ctx.fill();
+
+    // Grass
+    ctx.fillStyle = COLORS.grass;
+    ctx.fillRect(0, 650, WIDTH, 630);
+
+    drawTree(90, 810, 1.0);
+    drawTree(640, 800, 0.9);
+    drawTree(570, 690, 0.55);
+
+    // Road
+    ctx.fillStyle = COLORS.roadEdge;
+    ctx.beginPath();
+    ctx.moveTo(190, 700);
+    ctx.lineTo(530, 700);
+    ctx.lineTo(850, 1280);
+    ctx.lineTo(-130, 1280);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = COLORS.road;
+    ctx.beginPath();
+    ctx.moveTo(205, 710);
+    ctx.lineTo(515, 710);
+    ctx.lineTo(810, 1280);
+    ctx.lineTo(-90, 1280);
+    ctx.closePath();
+    ctx.fill();
+
+    // Road markings
+    ctx.save();
+    ctx.strokeStyle = "#fff2b0";
+    ctx.lineWidth = 8;
+    ctx.setLineDash([40, 35]);
+    ctx.beginPath();
+    ctx.moveTo(360, 740);
+    ctx.lineTo(360, 1280);
+    ctx.stroke();
+    ctx.restore();
+
+    // Small grass details
+    for (let i = 0; i < 35; i++) {
+        const x = (i * 97 + 23) % WIDTH;
+        const y = 700 + ((i * 71) % 530);
+
+        line(x, y, x - 5, y - 12, "#4e963e", 3);
+        line(x, y, x + 5, y - 9, "#4e963e", 3);
+    }
+}
+
+/* =========================================================
+   CARTOON CHARACTER
+========================================================= */
+
+function drawCharacter(character, shirtColor, name) {
+    const walk = Math.sin(character.walk) * 9;
+    const arm = character.arm;
+
+    const x = character.x;
+    const y = character.y;
+
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Shadow
+    ellipse(0, 8, 57, 14, "#00000025");
+
+    // Legs
+    line(-17, -100, -22 + walk, -8, "#263448", 16);
+    line(17, -100, 22 - walk, -8, "#263448", 16);
+
+    // Shoes
+    line(-22 + walk, -8, -38 + walk, -5, "#34475d", 13);
+    line(22 - walk, -8, 38 - walk, -5, "#34475d", 13);
+
+    // Arms
+    line(-32, -215, -52 + arm * 20, -145, COLORS.skin, 16);
+    line(32, -215, 52 - arm * 20, -145, COLORS.skin, 16);
+
+    // Body
+    roundedRect(-38, -245, 76, 145, 22, shirtColor);
+
+    // Neck
+    roundedRect(-13, -275, 26, 40, 8, COLORS.skin);
+
+    // Head
+    ellipse(0, -310, 49, 54, COLORS.skin);
+
+    // Hair
+    ctx.fillStyle = "#382a27";
+    ctx.beginPath();
+    ctx.moveTo(-47, -310);
+    ctx.quadraticCurveTo(-55, -370, -4, -367);
+    ctx.quadraticCurveTo(45, -385, 49, -320);
+    ctx.lineTo(28, -338);
+    ctx.lineTo(5, -348);
+    ctx.lineTo(-12, -330);
+    ctx.lineTo(-34, -338);
+    ctx.closePath();
+    ctx.fill();
+
+    // Eyes
+    ellipse(-17, -315, 5, character.blink ? 1 : 7, "#273341");
+    ellipse(17, -315, 5, character.blink ? 1 : 7, "#273341");
+
+    // Eyebrows
+    line(-27, -332, -12, -335, "#382a27", 4);
+    line(12, -335, 27, -332, "#382a27", 4);
+
+    // Smile
+    ctx.beginPath();
+    ctx.arc(0, -295, 15, 0.15, Math.PI - 0.15);
+    ctx.strokeStyle = "#8d453d";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Shirt detail
+    line(-18, -225, 18, -225, "#ffffff70", 3);
+
+    ctx.restore();
+}
+
+/* =========================================================
+   SPEECH BUBBLE
+========================================================= */
+
+function drawSpeechBubble(message, x, y, alpha = 1) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    const width = 440;
+    const height = 105;
+
+    const left = x - width / 2;
+    const top = y - height;
+
+    ctx.shadowColor = "#00000025";
+    ctx.shadowBlur = 15;
+    ctx.shadowOffsetY = 6;
+
+    roundedRect(left, top, width, height, 25, "#ffffff");
+
+    ctx.shadowColor = "transparent";
+
+    // Bubble pointer
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.moveTo(x - 15, top + height - 2);
+    ctx.lineTo(x + 15, top + height - 2);
+    ctx.lineTo(x, top + height + 25);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = COLORS.ink;
+    ctx.font = "bold 28px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(message, x, top + height / 2);
+
+    ctx.restore();
+}
+
+/* =========================================================
+   CAPTION
+========================================================= */
+
+function drawCaption(message) {
+    ctx.save();
+
+    roundedRect(45, 1090, 630, 85, 18, "#172538dd");
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 31px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(message, WIDTH / 2, 1132);
+
+    ctx.restore();
+}
+
+/* =========================================================
+   STORY SCENES
+========================================================= */
+
+function drawTitle() {
+    ctx.save();
+
+    const alpha = 1 - sceneProgress(2.5, 4);
+
+    ctx.globalAlpha = alpha;
+
+    roundedRect(55, 90, 610, 140, 22, "#172538dd");
+
+    text("THE WRONG BUTTON", 360, 150, 42, "#ffffff");
+    text("A SHORT CARTOON STORY", 360, 195, 19, "#bcd5ee");
+
+    ctx.restore();
+}
+
+function updateCharacters() {
+    const t = state.time;
+
+    const walkA = clamp(t / 6, 0, 1);
+    const walkB = clamp((t - 1) / 5, 0, 1);
+
+    state.characterA.x = smoothMove(210, 260, walkA);
+    state.characterB.x = smoothMove(510, 450, walkB);
+
+    state.characterA.walk = t * 7;
+    state.characterB.walk = t * 7 + 1;
+
+    state.characterA.arm = Math.sin(t * 2.5);
+    state.characterB.arm = Math.sin(t * 2.2 + 1);
+
+    state.characterA.blink =
+        Math.sin(t * 3.5) > 0.985 ? 1 : 0;
+
+    state.characterB.blink =
+        Math.sin(t * 3.1 + 1) > 0.985 ? 1 : 0;
+}
+
+function drawStory() {
+    updateCharacters();
+
+    drawBackground();
+
+    // Scene 1: Introduction
+    if (state.time < 5) {
+        drawTitle();
+
+        drawCharacter(
+            state.characterA,
+            COLORS.shirtA,
+            "ALEX"
+        );
+
+        drawCharacter(
+            state.characterB,
+            COLORS.shirtB,
+            "SAM"
+        );
+
+        drawCaption("Two friends found something strange.");
+    }
+
+    // Scene 2: The discovery
+    else if (state.time < 11) {
+        drawCharacter(state.characterA, COLORS.shirtA, "ALEX");
+        drawCharacter(state.characterB, COLORS.shirtB, "SAM");
+
+        roundedRect(300, 610, 120, 95, 15, "#e6b84c");
+        roundedRect(325, 630, 70, 55, 8, "#273d56");
+        ellipse(360, 657, 8, 8, "#ffffff");
+
+        drawSpeechBubble(
+            "What does this button do?",
+            475,
+            490
+        );
+
+        drawCaption("They discover a mysterious button.");
+    }
+
+    // Scene 3: The warning
+    else if (state.time < 17) {
+        drawCharacter(state.characterA, COLORS.shirtA, "ALEX");
+        drawCharacter(state.characterB, COLORS.shirtB, "SAM");
+
+        roundedRect(300, 610, 120, 95, 15, "#e6b84c");
+        roundedRect(325, 630, 70, 55, 8, "#273d56");
+
+        drawSpeechBubble(
+            "Don't press it!",
+            245,
+            490
+        );
+
+        drawCaption("But Sam has another idea...");
+    }
+
+    // Scene 4: The surprise
+    else if (state.time < 24) {
+        drawCharacter(state.characterA, COLORS.shirtA, "ALEX");
+        drawCharacter(state.characterB, COLORS.shirtB, "SAM");
+
+        roundedRect(300, 610, 120, 95, 15, "#e6b84c");
+        roundedRect(325, 630, 70, 55, 8, "#ff4b3e");
+
+        // Shock effect
+        const pulse = 1 + Math.sin(state.time * 12) * 0.12;
+
+        ctx.save();
+        ctx.translate(360, 657);
+        ctx.scale(pulse, pulse);
+        ellipse(0, 0, 18, 18, "#ffdf54");
+        ctx.restore();
+
+        drawSpeechBubble(
+            "I pressed it!",
+            470,
+            480
+        );
+
+        drawCaption("Something unexpected happens!");
+    }
+
+    // Scene 5: Ending
+    else {
+        drawCharacter(state.characterA, COLORS.shirtA, "ALEX");
+        drawCharacter(state.characterB, COLORS.shirtB, "SAM");
+
+        roundedRect(300, 610, 120, 95, 15, "#e6b84c");
+        roundedRect(325, 630, 70, 55, 8, "#30b66a");
+
+        drawSpeechBubble(
+            "It was just the light switch!",
+            360,
+            480
+        );
+
+        drawCaption("Sometimes curiosity is dangerous!");
+    }
+
+    // Scene number
+    const sceneNumber =
+        state.time < 5 ? 1 :
+        state.time < 11 ? 2 :
+        state.time < 17 ? 3 :
+        state.time < 24 ? 4 : 5;
+
+    sceneInfo.textContent =
+        `Scene ${sceneNumber} — ${
+            ["Introduction", "Discovery", "Warning", "Surprise", "Ending"][sceneNumber - 1]
+        }`;
+}
+
+/* =========================================================
+   RENDER LOOP
+========================================================= */
+
+function render() {
+    ctx.clearRect(0, 0, WIDTH, HEIGHT);
+
+    ctx.save();
+
+    const zoom = state.cameraZoom;
+
+    ctx.translate(
+        WIDTH / 2 + state.cameraX,
+        HEIGHT / 2
+    );
+
+    ctx.scale(zoom, zoom);
+
+    ctx.translate(-WIDTH / 2, -HEIGHT / 2);
+
+    drawStory();
+
+    ctx.restore();
+
+    updateInterface();
+}
+
+function updateInterface() {
+    const current = Math.floor(state.time);
+    const minutes = String(Math.floor(current / 60)).padStart(2, "0");
+    const seconds = String(current % 60).padStart(2, "0");
+
+    timeDisplay.textContent =
+        `${minutes}:${seconds} / 00:30`;
+
+    timelineInput.value = state.time;
+
+    statusDisplay.textContent =
+        state.exporting ? "EXPORTING" :
+        state.playing ? "PLAYING" : "READY";
+}
+
+/* =========================================================
+   PLAYBACK
+========================================================= */
+
+function animate(timestamp) {
+    if (!state.playing) return;
+
+    if (!state.lastFrame) {
+        state.lastFrame = timestamp;
+    }
+
+    const delta = Math.min(
+        (timestamp - state.lastFrame) / 1000,
+        0.05
+    );
+
+    state.lastFrame = timestamp;
+
+    state.time += delta;
+
+    if (state.time >= DURATION) {
+        state.time = DURATION;
+        state.playing = false;
+        state.lastFrame = 0;
+    }
+
+    render();
+
+    if (state.playing) {
+        requestAnimationFrame(animate);
+    }
+}
+
+function play() {
+    if (state.time >= DURATION) {
+        state.time = 0;
+    }
+
+    if (state.playing) return;
+
+    state.playing = true;
+    state.lastFrame = 0;
+
+    requestAnimationFrame(animate);
+}
+
+function pause() {
+    state.playing = false;
+    state.lastFrame = 0;
+    render();
+}
+
+function reset() {
+    pause();
+
+    state.time = 0;
+    state.cameraZoom = 1;
+    state.cameraX = 0;
+
+    render();
+}
+
+/* =========================================================
+   VIDEO EXPORT
+========================================================= */
+
+async function exportVideo() {
+    if (state.exporting) return;
+
+    const supported = [
+        "video/webm;codecs=vp9",
+        "video/webm;codecs=vp8",
+        "video/webm"
+    ];
+
+    const mimeType = supported.find(type =>
+        MediaRecorder.isTypeSupported(type)
+    );
+
+    if (!mimeType) {
+        exportStatus.textContent =
+            "WebM recording is not supported by this browser.";
+        return;
+    }
+
+    pause();
+
+    state.exporting = true;
+    state.chunks = [];
+    state.time = 0;
+
+    render();
+
+    const stream = canvas.captureStream(FPS);
+
+    state.recorder = new MediaRecorder(stream, {
+        mimeType,
+        videoBitsPerSecond: 8000000
+    });
+
+    state.recorder.ondataavailable = event => {
+        if (event.data.size > 0) {
+            state.chunks.push(event.data);
+        }
+    };
+
+    state.recorder.onstop = () => {
+        const blob = new Blob(state.chunks, {
+            type: mimeType
+        });
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "2D_VECTOR_STORY.webm";
+
+        link.click();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        state.exporting = false;
+        state.recorder = null;
+
+        exportStatus.textContent =
+            "Video exported successfully.";
+
+        statusDisplay.textContent = "READY";
+
+        state.time = 0;
+        render();
+    };
+
+    state.recorder.start(250);
+
+    exportBtn.disabled = true;
+    exportStatus.textContent = "Rendering video...";
+
+    const frameDuration = 1 / FPS;
+    const totalFrames = DURATION * FPS;
+
+    for (let frame = 0; frame <= totalFrames; frame++) {
+        state.time = frame * frameDuration;
+
+        render();
+
+        await new Promise(resolve =>
+            setTimeout(resolve, 1000 / FPS)
+        );
+    }
+
+    state.recorder.stop();
+    stream.getTracks().forEach(track => track.stop());
+
+    exportBtn.disabled = false;
+}
+
+/* =========================================================
+   EVENT LISTENERS
+========================================================= */
+
+environmentPresetInput.addEventListener("change", () => {
+    updateEnvironment(
+        environmentPresetInput.value,
+        environment.sky,
+        environment.ground
+    );
+});
+
+environmentSkyInput.addEventListener("input", () => {
+    updateEnvironment(
+        environment.preset,
+        environmentSkyInput.value,
+        environment.ground
+    );
+});
+
+environmentGroundInput.addEventListener("input", () => {
+    updateEnvironment(
+        environment.preset,
+        environment.sky,
+        environmentGroundInput.value
+    );
+});
+
+playBtn.addEventListener("click", play);
+pauseBtn.addEventListener("click", pause);
+resetBtn.addEventListener("click", reset);
+
+exportBtn.addEventListener("click", exportVideo);
+
+timelineInput.addEventListener("input", event => {
+    pause();
+
+    state.time = Number(event.target.value);
+
+    render();
+});
+
+/* =========================================================
+   STAGE 5 - TIMELINE AND SCENE EDITOR
+========================================================= */
+
+const SCENE_STORAGE_KEY = "VECTOR_ENGINE_SCENES_V1";
+
+const DEFAULT_SCENES = [
+    {
+        id: "scene-1",
+        title: "Introduction",
+        duration: 5,
+        dialogue: "",
+        caption: "Two friends found something strange.",
+        environment: "current",
+        prop: "none",
+        showA: true,
+        showB: true,
+        charAX: 245,
+        charBX: 485
+    },
+    {
+        id: "scene-2",
+        title: "Discovery",
+        duration: 6,
+        dialogue: "What does this button do?",
+        caption: "They discover a mysterious button.",
+        environment: "current",
+        prop: "yellow",
+        showA: true,
+        showB: true,
+        charAX: 245,
+        charBX: 485
+    },
+    {
+        id: "scene-3",
+        title: "Warning",
+        duration: 6,
+        dialogue: "Don't press it!",
+        caption: "But Sam has another idea...",
+        environment: "current",
+        prop: "yellow",
+        showA: true,
+        showB: true,
+        charAX: 245,
+        charBX: 485
+    },
+    {
+        id: "scene-4",
+        title: "Surprise",
+        duration: 7,
+        dialogue: "I pressed it!",
+        caption: "Something unexpected happens!",
+        environment: "current",
+        prop: "red",
+        showA: true,
+        showB: true,
+        charAX: 245,
+        charBX: 485
+    },
+    {
+        id: "scene-5",
+        title: "Ending",
+        duration: 6,
+        dialogue: "It was just the light switch!",
+        caption: "Sometimes curiosity is dangerous!",
+        environment: "current",
+        prop: "green",
+        showA: true,
+        showB: true,
+        charAX: 245,
+        charBX: 485
+    }
+];
+
+function loadScenes() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(SCENE_STORAGE_KEY));
+        if (Array.isArray(saved) && saved.length > 0) {
+            return saved.map((scene, index) => ({
+                ...DEFAULT_SCENES[index % DEFAULT_SCENES.length],
+                ...scene,
+                id: scene.id || "scene-" + index,
+                duration: clamp(Number(scene.duration) || 5, 1, 120),
+                charAX: clamp(Number(scene.charAX) || 245, 50, 670),
+                charBX: clamp(Number(scene.charBX) || 485, 50, 670)
+            }));
+        }
+    } catch (error) {
+        console.warn("Could not load saved scenes:", error);
+    }
+    return DEFAULT_SCENES.map(scene => ({ ...scene }));
+}
+
+let scenes = loadScenes();
+let selectedSceneIndex = 0;
+
+const sceneEditorElements = {
+    list: document.getElementById("sceneList"),
+    title: document.getElementById("sceneTitleInput"),
+    duration: document.getElementById("sceneDurationInput"),
+    dialogue: document.getElementById("sceneDialogueInput"),
+    caption: document.getElementById("sceneCaptionInput"),
+    environment: document.getElementById("sceneEnvironmentInput"),
+    prop: document.getElementById("scenePropInput"),
+    showA: document.getElementById("sceneShowAInput"),
+    showB: document.getElementById("sceneShowBInput"),
+    charAX: document.getElementById("sceneCharAXInput"),
+    charBX: document.getElementById("sceneCharBXInput"),
+    status: document.getElementById("sceneEditorStatus"),
+    total: document.getElementById("totalDurationDisplay"),
+    add: document.getElementById("addSceneBtn"),
+    remove: document.getElementById("deleteSceneBtn"),
+    up: document.getElementById("moveSceneUpBtn"),
+    down: document.getElementById("moveSceneDownBtn")
+};
+
+function saveScenes() {
+    try {
+        localStorage.setItem(SCENE_STORAGE_KEY, JSON.stringify(scenes));
+        return true;
+    } catch (error) {
+        console.error("Could not save scenes:", error);
+        sceneEditorElements.status.textContent = "Could not save scenes. Browser storage may be unavailable.";
+        return false;
+    }
+}
+
+function recalculateDuration() {
+    DURATION = scenes.reduce((total, scene) => total + clamp(Number(scene.duration) || 1, 1, 120), 0);
+    DURATION = Math.max(1, DURATION);
+    state.time = clamp(state.time, 0, DURATION);
+    timelineInput.max = String(DURATION);
+    sceneEditorElements.total.textContent = "Total duration: " + DURATION + " seconds";
+}
+
+function renderSceneList() {
+    sceneEditorElements.list.innerHTML = "";
+
+    scenes.forEach((scene, index) => {
+        const button = document.createElement("button");
+        const start = scenes.slice(0, index).reduce((sum, item) => sum + Number(item.duration), 0);
+        const end = start + Number(scene.duration);
+
+        button.type = "button";
+        button.className = index === selectedSceneIndex ? "active-scene" : "";
+        button.textContent = (index + 1) + ". " + scene.title + "  |  " + start + "–" + end + "s";
+        button.addEventListener("click", () => {
+            selectedSceneIndex = index;
+            syncSceneEditor();
+            state.time = start;
+            pause();
+            render();
+        });
+
+        sceneEditorElements.list.appendChild(button);
+    });
+}
+
+function syncSceneEditor() {
+    const scene = scenes[selectedSceneIndex];
+    if (!scene) return;
+
+    sceneEditorElements.title.value = scene.title;
+    sceneEditorElements.duration.value = scene.duration;
+    sceneEditorElements.dialogue.value = scene.dialogue;
+    sceneEditorElements.caption.value = scene.caption;
+    sceneEditorElements.environment.value = scene.environment;
+    sceneEditorElements.prop.value = scene.prop;
+    sceneEditorElements.showA.checked = scene.showA;
+    sceneEditorElements.showB.checked = scene.showB;
+    sceneEditorElements.charAX.value = scene.charAX;
+    sceneEditorElements.charBX.value = scene.charBX;
+
+    sceneEditorElements.remove.disabled = scenes.length <= 1;
+    sceneEditorElements.up.disabled = selectedSceneIndex === 0;
+    sceneEditorElements.down.disabled = selectedSceneIndex === scenes.length - 1;
+
+    renderSceneList();
+}
+
+function updateSelectedScene(field, value) {
+    const scene = scenes[selectedSceneIndex];
+    if (!scene) return;
+
+    if (field === "duration") {
+        value = clamp(Math.round(Number(value) || 1), 1, 120);
+        sceneEditorElements.duration.value = value;
+    }
+
+    if (field === "charAX" || field === "charBX") {
+        value = clamp(Math.round(Number(value) || 50), 50, 670);
+        sceneEditorElements[field].value = value;
+    }
+
+    scene[field] = value;
+
+    recalculateDuration();
+    saveScenes();
+    renderSceneList();
+    sceneEditorElements.status.textContent = "Updated: " + scene.title;
+    render();
+}
+
+sceneEditorElements.title.addEventListener("input", event => updateSelectedScene("title", event.target.value));
+sceneEditorElements.duration.addEventListener("change", event => updateSelectedScene("duration", event.target.value));
+sceneEditorElements.dialogue.addEventListener("input", event => updateSelectedScene("dialogue", event.target.value));
+sceneEditorElements.caption.addEventListener("input", event => updateSelectedScene("caption", event.target.value));
+sceneEditorElements.environment.addEventListener("change", event => updateSelectedScene("environment", event.target.value));
+sceneEditorElements.prop.addEventListener("change", event => updateSelectedScene("prop", event.target.value));
+sceneEditorElements.showA.addEventListener("change", event => updateSelectedScene("showA", event.target.checked));
+sceneEditorElements.showB.addEventListener("change", event => updateSelectedScene("showB", event.target.checked));
+sceneEditorElements.charAX.addEventListener("change", event => updateSelectedScene("charAX", event.target.value));
+sceneEditorElements.charBX.addEventListener("change", event => updateSelectedScene("charBX", event.target.value));
+
+sceneEditorElements.add.addEventListener("click", () => {
+    const source = scenes[selectedSceneIndex] || DEFAULT_SCENES[0];
+    const newScene = {
+        ...source,
+        id: "scene-" + Date.now() + "-" + Math.random().toString(16).slice(2),
+        title: "New Scene",
+        duration: 5,
+        dialogue: "",
+        caption: "",
+        environment: "current",
+        prop: "none"
+    };
+
+    scenes.splice(selectedSceneIndex + 1, 0, newScene);
+    selectedSceneIndex++;
+    recalculateDuration();
+    saveScenes();
+    syncSceneEditor();
+    sceneEditorElements.status.textContent = "New scene added.";
+    render();
+});
+
+sceneEditorElements.remove.addEventListener("click", () => {
+    if (scenes.length <= 1) return;
+    scenes.splice(selectedSceneIndex, 1);
+    selectedSceneIndex = Math.min(selectedSceneIndex, scenes.length - 1);
+    recalculateDuration();
+    saveScenes();
+    syncSceneEditor();
+    sceneEditorElements.status.textContent = "Scene deleted.";
+    render();
+});
+
+sceneEditorElements.up.addEventListener("click", () => {
+    if (selectedSceneIndex <= 0) return;
+    [scenes[selectedSceneIndex - 1], scenes[selectedSceneIndex]] = [scenes[selectedSceneIndex], scenes[selectedSceneIndex - 1]];
+    selectedSceneIndex--;
+    recalculateDuration();
+    saveScenes();
+    syncSceneEditor();
+    sceneEditorElements.status.textContent = "Scene moved up.";
+    render();
+});
+
+sceneEditorElements.down.addEventListener("click", () => {
+    if (selectedSceneIndex >= scenes.length - 1) return;
+    [scenes[selectedSceneIndex + 1], scenes[selectedSceneIndex]] = [scenes[selectedSceneIndex], scenes[selectedSceneIndex + 1]];
+    selectedSceneIndex++;
+    recalculateDuration();
+    saveScenes();
+    syncSceneEditor();
+    sceneEditorElements.status.textContent = "Scene moved down.";
+    render();
+});
+
+function getSceneAtTime(time) {
+    let start = 0;
+    for (let index = 0; index < scenes.length; index++) {
+        const scene = scenes[index];
+        const end = start + Number(scene.duration);
+        if (time < end || index === scenes.length - 1) {
+            return { scene, index, start, end };
+        }
+        start = end;
+    }
+    return { scene: scenes[0], index: 0, start: 0, end: scenes[0].duration };
+}
+
+function drawSceneProp(prop) {
+    if (!prop || prop === "none") return;
+
+    const buttonColor = prop === "red" ? "#ff4b3e" : prop === "green" ? "#30b66a" : "#273d56";
+    roundedRect(300, 610, 120, 95, 15, "#e6b84c");
+    roundedRect(325, 630, 70, 55, 8, buttonColor);
+    ellipse(360, 657, prop === "yellow" ? 8 : 18, prop === "yellow" ? 8 : 18, prop === "yellow" ? "#ffffff" : buttonColor);
+}
+
+function drawStory() {
+    updateCharacters();
+
+    const current = getSceneAtTime(state.time);
+    const scene = current.scene;
+    const originalPreset = environment.preset;
+
+    if (scene.environment && scene.environment !== "current") {
+        environment.preset = scene.environment;
+    }
+
+    drawBackground();
+    environment.preset = originalPreset;
+
+    const characterA = { ...state.characterA, x: scene.charAX, y: 880 };
+    const characterB = { ...state.characterB, x: scene.charBX, y: 880 };
+
+    if (scene.showA) drawCharacter(characterA, COLORS.shirtA, "ALEX");
+    if (scene.showB) drawCharacter(characterB, COLORS.shirtB, "SAM");
+
+    drawSceneProp(scene.prop);
+
+    if (scene.dialogue && scene.dialogue.trim()) {
+        const speakerX = scene.showB ? scene.charBX : scene.charAX;
+        drawSpeechBubble(scene.dialogue, clamp(speakerX, 240, 480), 490);
+    }
+
+    if (scene.caption && scene.caption.trim()) {
+        drawCaption(scene.caption);
+    }
+
+    roundedRect(55, 90, 610, 75, 18, "#172538cc");
+    text(scene.title.toUpperCase(), 360, 137, 30, "#ffffff");
+
+    sceneInfo.textContent =
+        "Scene " + (current.index + 1) + " of " + scenes.length + " — " + scene.title +
+        " (" + scene.duration + " seconds)";
+}
+
+function updateInterface() {
+    const current = Math.floor(state.time);
+    const total = Math.floor(DURATION);
+    const currentTime = String(Math.floor(current / 60)).padStart(2, "0") + ":" + String(current % 60).padStart(2, "0");
+    const totalTime = String(Math.floor(total / 60)).padStart(2, "0") + ":" + String(total % 60).padStart(2, "0");
+
+    timeDisplay.textContent = currentTime + " / " + totalTime;
+    timelineInput.max = String(DURATION);
+    timelineInput.value = state.time;
+
+    statusDisplay.textContent =
+        state.exporting ? "EXPORTING" :
+        state.playing ? "PLAYING" : "READY";
+}
+
+recalculateDuration();
+syncSceneEditor();
+
+/* =========================================================
+   INITIALIZATION
+========================================================= */
+
+render();
+
+console.log(
+    "2D VECTOR ENGINE INITIALIZED"
+);

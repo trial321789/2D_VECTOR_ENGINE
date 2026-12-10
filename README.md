@@ -1,0 +1,68 @@
+# 2D Vector Cartoon Engine
+
+Procedural cartoon story production in the browser, built for short vertical
+(9:16) reel-style storytelling.
+
+- **Renderer:** HTML Canvas 2D
+- **Output:** WebM video export via `MediaRecorder`
+- **Style:** Vanilla HTML / CSS / JavaScript (no build step, no dependencies)
+
+## Features
+
+- Live 720x1280 story preview with play / pause / reset and a scrubbable timeline
+- Scene-based timeline editor (add, delete, reorder, edit scenes)
+- Per-scene settings: title, duration, dialogue, caption, background,
+  story prop, character visibility and horizontal positions
+- Environment presets (countryside, village, city, forest, park, room) with
+  configurable sky and ground colors
+- Scene and environment settings persist in `localStorage`
+- WebM export of the rendered animation
+- Separate **Character Builder** page for designing reusable cartoon characters
+
+## Project structure
+
+```
+2D_VECTOR_ENGINE/
+├── index.html              # Main animation / story engine
+├── main.js                 # Rendering, playback, scene editor, export
+├── style.css               # Main app styles
+├── character-builder.html  # Character designer
+├── character-builder.js    # Character state, SVG rendering, storage
+├── character-builder.css   # Character designer styles
+├── assets/                 # Static assets
+├── config/                 # Project configuration files
+├── scenes/                 # Scene / story data
+├── exports/                # Generated media output
+└── PATCH&BKUP/             # Local backups
+```
+
+## Running locally
+
+ES modules are loaded from `main.js`, so the app must be served over HTTP
+(opening `index.html` directly with `file://` will not work in most browsers).
+
+Any static server works, for example:
+
+```powershell
+# Python
+python -m http.server 8080
+
+# or Node
+npx serve .
+```
+
+Then open `http://localhost:8080/`.
+
+The Character Builder is available at `http://localhost:8080/character-builder.html`.
+
+## Data storage
+
+The app stores its state in the browser's `localStorage`:
+
+| Key | Contents |
+| --- | --- |
+| `VECTOR_ENGINE_ENVIRONMENT_V1` | Environment preset and colors |
+| `VECTOR_ENGINE_SCENES_V1` | Scene timeline data |
+| `VECTOR_ENGINE_CHARACTERS_V1` | Saved characters from the Character Builder |
+
+Clearing browser site data resets the project to its defaults.
