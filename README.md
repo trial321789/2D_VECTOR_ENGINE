@@ -14,8 +14,9 @@ Procedural cartoon story production in the browser, built for short vertical
   (scenes, backgrounds, characters, props, dialogue) and timeline zoom
 - Code-driven camera: eased push-in / pull-out, start punch, focus on the
   action, pan left/right and shake (auto-selected per scene)
-- Visual polish: outlined characters with walk bounce, hairstyles and
-  expressions, pop-in speech bubbles, prop glow, confetti and vignette
+- Visual polish: stickman-style characters with big expressive heads, suits,
+  ties, hats/hair, walk bounce and expressions, pop-in speech bubbles, prop
+  glow, confetti and vignette
 - Scene-based timeline editor (add, delete, reorder, edit scenes)
 - Per-scene settings: title, duration, dialogue, caption, voice over,
   background, story prop, character visibility, horizontal positions,

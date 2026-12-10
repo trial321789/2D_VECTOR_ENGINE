@@ -226,6 +226,280 @@ function drawPastelBokeh() {
     }
 }
 
+function drawForestTree(x, groundY, width, height, color) {
+    ctx.fillStyle = color;
+
+    ctx.beginPath();
+    ctx.moveTo(x - width / 2, groundY);
+    ctx.quadraticCurveTo(x - width * 0.34, groundY - height * 0.5, x - width * 0.2, groundY - height);
+    ctx.lineTo(x + width * 0.2, groundY - height);
+    ctx.quadraticCurveTo(x + width * 0.34, groundY - height * 0.5, x + width / 2, groundY);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = color;
+    ctx.lineCap = "round";
+
+    for (let i = 0; i < 3; i++) {
+        const branchY = groundY - height * (0.45 + i * 0.16);
+        const side = i % 2 === 0 ? 1 : -1;
+        const length = width * (1.6 - i * 0.3);
+
+        ctx.lineWidth = Math.max(4, width * 0.18);
+        ctx.beginPath();
+        ctx.moveTo(x, branchY);
+        ctx.quadraticCurveTo(
+            x + side * length * 0.5,
+            branchY - length * 0.35,
+            x + side * length,
+            branchY - length * 0.55
+        );
+        ctx.stroke();
+    }
+
+    ctx.lineWidth = Math.max(4, width * 0.16);
+    ctx.beginPath();
+    ctx.moveTo(x, groundY - 8);
+    ctx.quadraticCurveTo(x - width, groundY + 6, x - width * 1.6, groundY + 16);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x, groundY - 8);
+    ctx.quadraticCurveTo(x + width, groundY + 6, x + width * 1.6, groundY + 16);
+    ctx.stroke();
+}
+
+function drawForestLayer({ groundY, color, count, width, height, offset = 0, alpha = 1, edgeOnly = false }) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    for (let i = 0; i < count; i++) {
+        const seed = ((i * 53 + offset * 17) % 100) / 100;
+        const x = edgeOnly
+            ? (i % 2 === 0 ? 30 + seed * 110 : WIDTH - 30 - seed * 110)
+            : 30 + seed * (WIDTH - 60);
+
+        const scale = 0.75 + ((i * 37 + offset) % 50) / 100;
+        drawForestTree(x, groundY, width * scale, height * scale, color);
+    }
+
+    ctx.restore();
+}
+
+function drawCanopy() {
+    const colors = ["#0c231e", "#103029", "#153a30"];
+
+    ctx.save();
+
+    colors.forEach((color, layerIndex) => {
+        ctx.fillStyle = color;
+
+        for (let i = 0; i < 9; i++) {
+            const seed = ((i * 41 + layerIndex * 23) % 100) / 100;
+            const x = seed * WIDTH;
+            const rx = 70 + ((i * 31) % 60);
+            const ry = 55 + ((i * 17) % 40);
+
+            ctx.beginPath();
+            ctx.ellipse(x, -40 - layerIndex * 10 + ry, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    });
+
+    ctx.strokeStyle = "#123a30";
+    ctx.lineWidth = 3;
+
+    for (let i = 0; i < 8; i++) {
+        const x = 40 + i * 90;
+        const length = 50 + (i % 4) * 40;
+
+        ctx.beginPath();
+        ctx.moveTo(x, 40);
+        ctx.quadraticCurveTo(x + 10, 40 + length * 0.6, x - 6, 40 + length);
+        ctx.stroke();
+    }
+
+    ctx.restore();
+}
+
+function drawDeerSilhouette(x, y, scale, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = color;
+    ctx.strokeStyle = color;
+    ctx.lineCap = "round";
+
+    // Body
+    ctx.beginPath();
+    ctx.ellipse(0, -92, 44, 25, -0.06, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Neck and head
+    ctx.beginPath();
+    ctx.moveTo(26, -108);
+    ctx.quadraticCurveTo(48, -132, 52, -160);
+    ctx.quadraticCurveTo(58, -172, 70, -168);
+    ctx.quadraticCurveTo(70, -158, 62, -152);
+    ctx.quadraticCurveTo(52, -128, 44, -96);
+    ctx.closePath();
+    ctx.fill();
+
+    // Ear
+    ctx.beginPath();
+    ctx.moveTo(60, -170);
+    ctx.lineTo(72, -186);
+    ctx.lineTo(76, -168);
+    ctx.closePath();
+    ctx.fill();
+
+    // Antlers
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(64, -174);
+    ctx.quadraticCurveTo(70, -208, 50, -228);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(62, -190);
+    ctx.quadraticCurveTo(84, -208, 96, -216);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(56, -208);
+    ctx.quadraticCurveTo(38, -224, 30, -238);
+    ctx.stroke();
+
+    // Legs
+    ctx.lineWidth = 6;
+    [
+        [22, -80, 28, 0],
+        [30, -78, 40, 0],
+        [-26, -80, -34, 0],
+        [-18, -78, -12, 0]
+    ].forEach(([x1, y1, x2, y2]) => {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+    });
+
+    // Tail
+    ctx.beginPath();
+    ctx.ellipse(-46, -98, 8, 4, 0.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+}
+
+function drawEnchantedFireflies() {
+    for (let i = 0; i < 26; i++) {
+        const seed = ((i * 67) % 97) / 97;
+        const x = ((i * 149) % WIDTH) + Math.sin(state.time * 0.5 + i) * 24;
+        const y = 500 + ((seed * 600 + state.time * 18 * (0.4 + seed)) % 600);
+        const glow = 0.25 + 0.75 * Math.abs(Math.sin(state.time * 1.8 + i));
+
+        const gradient = ctx.createRadialGradient(x, y, 0, x, y, 10);
+        gradient.addColorStop(0, "rgba(255, 234, 160, " + glow + ")");
+        gradient.addColorStop(1, "rgba(255, 234, 160, 0)");
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(x, y, 10, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(255, 246, 200, " + glow + ")";
+        ctx.beginPath();
+        ctx.arc(x, y, 2, 0, Math.PI * 2);
+        ctx.fill();
+    }
+}
+
+function drawEnchantedForest() {
+    // Sky
+    const sky = ctx.createLinearGradient(0, 0, 0, HEIGHT);
+    sky.addColorStop(0, "#081a1e");
+    sky.addColorStop(0.4, "#0d2f2c");
+    sky.addColorStop(0.7, "#1d5040");
+    sky.addColorStop(1, "#4d7d55");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+    // Warm center glow
+    const glow = ctx.createRadialGradient(360, 780, 30, 360, 780, 440);
+    glow.addColorStop(0, "#ffe9a877");
+    glow.addColorStop(0.45, "#ffd98a22");
+    glow.addColorStop(1, "#ffd98a00");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 340, WIDTH, 940);
+
+    // Light rays
+    ctx.save();
+    ctx.globalAlpha = 0.08;
+
+    for (let i = 0; i < 6; i++) {
+        const x = 250 + i * 45;
+        ctx.fillStyle = "#ffe9b0";
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x + 34 + i * 8, 0);
+        ctx.lineTo(x + 150 + i * 26, 1160);
+        ctx.lineTo(x + 46 + i * 18, 1160);
+        ctx.closePath();
+        ctx.fill();
+    }
+
+    ctx.restore();
+
+    // Far fog trees
+    drawForestLayer({ groundY: 760, color: "#1c4a42", count: 7, width: 24, height: 420, offset: 1, alpha: 0.5 });
+
+    // Ground
+    const ground = ctx.createLinearGradient(0, 820, 0, HEIGHT);
+    ground.addColorStop(0, "#1f5040");
+    ground.addColorStop(1, "#0a1f19");
+    ctx.fillStyle = ground;
+    ctx.fillRect(0, 820, WIDTH, HEIGHT - 820);
+
+    // Path
+    ctx.fillStyle = "#3a6a51";
+    ctx.beginPath();
+    ctx.moveTo(300, 840);
+    ctx.quadraticCurveTo(340, 1010, 250, HEIGHT);
+    ctx.lineTo(480, HEIGHT);
+    ctx.quadraticCurveTo(400, 1010, 420, 840);
+    ctx.closePath();
+    ctx.fill();
+
+    // Grass tufts
+    for (let i = 0; i < 40; i++) {
+        const x = (i * 97 + 23) % WIDTH;
+        const y = 850 + ((i * 71) % 430);
+        line(x, y, x - 5, y - 12, "#2f6b4d", 3);
+        line(x, y, x + 5, y - 9, "#3d7f58", 3);
+    }
+
+    // Glowing mushrooms
+    for (let i = 0; i < 7; i++) {
+        const x = 90 + i * 95;
+        const y = 880 + (i % 3) * 110;
+        roundedRect(x - 3, y, 6, 16, 2, "#e8dcc0");
+        ellipse(x, y, 12, 7, i % 2 ? "#ff9fc4" : "#ffd95a");
+        ellipse(x - 4, y - 2, 2, 1.5, "#ffffff88");
+    }
+
+    // Mid trees
+    drawForestLayer({ groundY: 900, color: "#0f332c", count: 5, width: 48, height: 640, offset: 7 });
+
+    // Deer silhouette
+    drawDeerSilhouette(505, 905, 0.9, "#081b17");
+
+    // Near framing trees
+    drawForestLayer({ groundY: 980, color: "#071713", count: 4, width: 96, height: 980, offset: 13, edgeOnly: true });
+
+    // Canopy
+    drawCanopy();
+
+    // Fireflies
+    drawEnchantedFireflies();
+}
+
 function drawEnvironmentPreset() {
     const preset = environment.preset;
     const skyColor = environment.sky;
@@ -273,6 +547,11 @@ function drawEnvironmentPreset() {
 
         drawPastelBokeh();
 
+        return true;
+    }
+
+    if (preset === "enchanted") {
+        drawEnchantedForest();
         return true;
     }
 
@@ -953,155 +1232,171 @@ document.getElementById("speakSceneBtn").addEventListener("click", () => {
 ========================================================= */
 
 function drawCharacter(character, design, name) {
-    const walk = Math.sin(character.walk) * 9;
-    const bob = Math.abs(Math.sin(character.walk)) * 4;
+    const walk = Math.sin(character.walk);
+    const bob = Math.abs(walk) * 3;
     const arm = character.arm;
 
     const x = character.x;
     const y = character.y;
 
     const skin = design.skin;
-    const shirt = design.shirt;
-    const pants = design.pants;
-    const ink = "#1f2b3c";
+    const suit = design.shirt;
+    const ink = "#20262e";
 
     ctx.save();
     ctx.translate(x, y);
 
     // Shadow
-    ellipse(0, 8, 57, 14, "#00000025");
+    ellipse(0, 8, 50, 12, "#00000025");
 
     ctx.translate(0, -bob);
 
-    // Legs (outline + fill)
-    line(-17, -100, -22 + walk, -8, ink, 20);
-    line(17, -100, 22 - walk, -8, ink, 20);
-    line(-17, -100, -22 + walk, -8, pants, 15);
-    line(17, -100, 22 - walk, -8, pants, 15);
+    // Stick legs
+    const legSwing = walk * 8;
+
+    line(-12, -140, -16 + legSwing, -6, ink, 7);
+    line(12, -140, 16 - legSwing, -6, ink, 7);
 
     // Shoes
-    line(-22 + walk, -8, -38 + walk, -5, ink, 17);
-    line(22 - walk, -8, 38 - walk, -5, ink, 17);
-    line(-22 + walk, -8, -38 + walk, -5, "#34475d", 12);
-    line(22 - walk, -8, 38 - walk, -5, "#34475d", 12);
+    ellipse(-22 + legSwing, -4, 14, 6, design.pants);
+    ellipse(22 - legSwing, -4, 14, 6, design.pants);
 
-    // Arms (outline + fill)
-    line(-32, -215, -52 + arm * 20, -145, ink, 20);
-    line(32, -215, 52 - arm * 20, -145, ink, 20);
-    line(-32, -215, -52 + arm * 20, -145, skin, 15);
-    line(32, -215, 52 - arm * 20, -145, skin, 15);
+    // Stick arms
+    line(-26, -225, -46 + arm * 16, -160, ink, 6);
+    line(26, -225, 46 - arm * 16, -160, ink, 6);
 
     // Hands
-    ellipse(-52 + arm * 20, -145, 9, 9, skin, ink, 2);
-    ellipse(52 - arm * 20, -145, 9, 9, skin, ink, 2);
+    ellipse(-48 + arm * 16, -158, 7, 7, skin, ink, 2);
+    ellipse(48 - arm * 16, -158, 7, 7, skin, ink, 2);
 
-    // Body
-    roundedRect(-38, -245, 76, 145, 22, shirt, ink, 3);
+    // Suit body
+    roundedRect(-32, -245, 64, 112, 26, suit, ink, 3);
+
+    // Shirt collar
+    ctx.fillStyle = "#f4efe6";
+    ctx.beginPath();
+    ctx.moveTo(-12, -240);
+    ctx.lineTo(0, -212);
+    ctx.lineTo(12, -240);
+    ctx.closePath();
+    ctx.fill();
+
+    // Tie
+    ctx.fillStyle = "#c94f4f";
+    ctx.beginPath();
+    ctx.moveTo(0, -216);
+    ctx.lineTo(-7, -198);
+    ctx.lineTo(0, -182);
+    ctx.lineTo(7, -198);
+    ctx.closePath();
+    ctx.fill();
 
     // Neck
-    roundedRect(-13, -275, 26, 40, 8, skin, ink, 2);
+    roundedRect(-9, -262, 18, 24, 6, skin, ink, 2);
 
     // Head
-    ellipse(0, -310, 49, 54, skin, ink, 3);
-
-    // Cheeks
-    ellipse(-29, -295, 7, 4, "#e88d8d66");
-    ellipse(29, -295, 7, 4, "#e88d8d66");
+    ellipse(0, -300, 46, 46, skin, ink, 3);
 
     drawCharacterHair(design);
     drawCharacterFace(character, design);
-
-    // Shirt detail
-    line(-18, -225, 18, -225, "#ffffff70", 3);
 
     ctx.restore();
 }
 
 function drawCharacterHair(design) {
+    const hair = design.hair;
+
     if (design.hairStyle === "bald") return;
 
-    ctx.fillStyle = design.hair;
-    ctx.beginPath();
-
-    if (design.hairStyle === "spiky") {
-        ctx.moveTo(-48, -315);
-        ctx.lineTo(-40, -360);
-        ctx.lineTo(-22, -344);
-        ctx.lineTo(-12, -380);
-        ctx.lineTo(2, -348);
-        ctx.lineTo(14, -382);
-        ctx.lineTo(26, -348);
-        ctx.lineTo(40, -366);
-        ctx.lineTo(48, -318);
-        ctx.quadraticCurveTo(0, -352, -48, -315);
-    } else if (design.hairStyle === "long") {
-        ctx.moveTo(-47, -310);
-        ctx.quadraticCurveTo(-55, -370, -4, -367);
-        ctx.quadraticCurveTo(45, -385, 49, -320);
-        ctx.lineTo(56, -232);
-        ctx.quadraticCurveTo(36, -248, 35, -282);
-        ctx.lineTo(29, -330);
-        ctx.quadraticCurveTo(0, -350, -29, -330);
-        ctx.lineTo(-35, -282);
-        ctx.quadraticCurveTo(-36, -248, -56, -232);
-    } else {
-        ctx.moveTo(-47, -310);
-        ctx.quadraticCurveTo(-55, -370, -4, -367);
-        ctx.quadraticCurveTo(45, -385, 49, -320);
-        ctx.lineTo(28, -338);
-        ctx.lineTo(5, -348);
-        ctx.lineTo(-12, -330);
-        ctx.lineTo(-34, -338);
+    if (design.hairStyle === "long") {
+        ctx.fillStyle = hair;
+        ctx.beginPath();
+        ctx.moveTo(-44, -316);
+        ctx.quadraticCurveTo(-52, -352, 0, -350);
+        ctx.quadraticCurveTo(52, -352, 44, -316);
+        ctx.lineTo(40, -258);
+        ctx.quadraticCurveTo(30, -274, 28, -304);
+        ctx.quadraticCurveTo(0, -320, -28, -304);
+        ctx.quadraticCurveTo(-30, -274, -40, -258);
+        ctx.closePath();
+        ctx.fill();
+        return;
     }
 
+    if (design.hairStyle === "spiky") {
+        ctx.fillStyle = hair;
+        ctx.beginPath();
+        ctx.moveTo(-40, -330);
+        ctx.lineTo(-32, -362);
+        ctx.lineTo(-18, -340);
+        ctx.lineTo(-8, -372);
+        ctx.lineTo(4, -342);
+        ctx.lineTo(16, -374);
+        ctx.lineTo(26, -342);
+        ctx.lineTo(38, -360);
+        ctx.lineTo(40, -330);
+        ctx.quadraticCurveTo(0, -348, -40, -330);
+        ctx.closePath();
+        ctx.fill();
+        return;
+    }
+
+    // short: bowler hat
+    ellipse(0, -338, 40, 9, hair);
+
+    ctx.fillStyle = hair;
+    ctx.beginPath();
+    ctx.moveTo(-26, -338);
+    ctx.quadraticCurveTo(-24, -372, 0, -372);
+    ctx.quadraticCurveTo(24, -372, 26, -338);
     ctx.closePath();
     ctx.fill();
 
-    ctx.strokeStyle = "#1f2b3c";
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
+    roundedRect(-26, -345, 52, 8, 4, "#3a3f47");
 }
 
 function drawCharacterFace(character, design) {
-    const eye = design.eye;
     const blink = character.blink;
-    const expression = design.expression;
+    const eyeY = -308;
+    const ink = "#20262e";
 
-    if (expression === "surprised") {
-        ellipse(-17, -315, 8, blink ? 1 : 9, "#ffffff");
-        ellipse(17, -315, 8, blink ? 1 : 9, "#ffffff");
-        ellipse(-17, -315, 4, blink ? 1 : 5, eye);
-        ellipse(17, -315, 4, blink ? 1 : 5, eye);
-    } else {
-        ellipse(-17, -315, 6, blink ? 1 : 8, "#ffffff");
-        ellipse(17, -315, 6, blink ? 1 : 8, "#ffffff");
-        ellipse(-17, -315, 4, blink ? 1 : 6, eye);
-        ellipse(17, -315, 4, blink ? 1 : 6, eye);
+    // Eyes
+    ellipse(-14, eyeY, 7, blink ? 1 : 9, "#ffffff", ink, 2);
+    ellipse(14, eyeY, 7, blink ? 1 : 9, "#ffffff", ink, 2);
+
+    if (!blink) {
+        ellipse(-14, eyeY + 2, 3, 4, design.eye);
+        ellipse(14, eyeY + 2, 3, 4, design.eye);
     }
 
-    if (expression === "angry") {
-        line(-29, -334, -10, -327, design.hair, 4);
-        line(29, -334, 10, -327, design.hair, 4);
+    // Brows
+    if (design.expression === "angry") {
+        line(-24, -322, -6, -316, ink, 3);
+        line(24, -322, 6, -316, ink, 3);
+    } else if (design.expression === "sad") {
+        line(-24, -318, -6, -324, ink, 3);
+        line(24, -318, 6, -324, ink, 3);
     } else {
-        line(-27, -332, -12, -335, design.hair, 4);
-        line(12, -335, 27, -332, design.hair, 4);
+        line(-24, -320, -6, -322, ink, 3);
+        line(24, -320, 6, -322, ink, 3);
     }
 
-    ctx.strokeStyle = "#8d453d";
-    ctx.lineWidth = 3;
+    // Mouth
+    ctx.strokeStyle = "#6b4a3a";
+    ctx.lineWidth = 2.5;
 
-    if (expression === "surprised") {
-        ctx.fillStyle = "#8d453d";
+    if (design.expression === "surprised") {
+        ctx.fillStyle = "#6b4a3a";
         ctx.beginPath();
-        ctx.ellipse(0, -290, 8, 11, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, -283, 5, 7, 0, 0, Math.PI * 2);
         ctx.fill();
-    } else if (expression === "sad" || expression === "angry") {
+    } else if (design.expression === "sad" || design.expression === "angry") {
         ctx.beginPath();
-        ctx.arc(0, -283, 15, Math.PI + 0.15, -0.15);
+        ctx.arc(0, -276, 8, Math.PI + 0.2, -0.2);
         ctx.stroke();
     } else {
         ctx.beginPath();
-        ctx.arc(0, -295, 15, 0.15, Math.PI - 0.15);
+        ctx.arc(0, -286, 8, 0.2, Math.PI - 0.2);
         ctx.stroke();
     }
 }
@@ -1577,7 +1872,7 @@ const DEFAULT_SCENES = [
         dialogue: "",
         caption: "Something fell from the sky...",
         voiceover: "Something fell from the sky.",
-        environment: "twilight",
+        environment: "enchanted",
         prop: "none",
         showA: true,
         showB: false,
@@ -1593,7 +1888,7 @@ const DEFAULT_SCENES = [
         dialogue: "Are you lost, little one?",
         caption: "",
         voiceover: "In the tall grass, a tiny light was waiting.",
-        environment: "twilight",
+        environment: "enchanted",
         prop: "star",
         showA: true,
         showB: false,
@@ -1609,7 +1904,7 @@ const DEFAULT_SCENES = [
         dialogue: "It's mine! Keep it!",
         caption: "",
         voiceover: "Her friend said: keep it. But the more she held on, the dimmer it glowed.",
-        environment: "twilight",
+        environment: "enchanted",
         prop: "star",
         showA: true,
         showB: true,
@@ -1625,7 +1920,7 @@ const DEFAULT_SCENES = [
         dialogue: "You belong up there, don't you?",
         caption: "",
         voiceover: "She looked up... and finally understood.",
-        environment: "twilight",
+        environment: "enchanted",
         prop: "star",
         showA: true,
         showB: false,
@@ -1641,7 +1936,7 @@ const DEFAULT_SCENES = [
         dialogue: "",
         caption: "So she let go... and the whole sky lit up.",
         voiceover: "So she let go... and the whole sky lit up.",
-        environment: "twilight",
+        environment: "enchanted",
         prop: "star",
         showA: true,
         showB: true,
@@ -1698,6 +1993,7 @@ const sceneEditorElements = {
     status: document.getElementById("sceneEditorStatus"),
     total: document.getElementById("totalDurationDisplay"),
     add: document.getElementById("addSceneBtn"),
+    resetStory: document.getElementById("resetStoryBtn"),
     remove: document.getElementById("deleteSceneBtn"),
     up: document.getElementById("moveSceneUpBtn"),
     down: document.getElementById("moveSceneDownBtn")
@@ -1983,6 +2279,20 @@ sceneEditorElements.down.addEventListener("click", () => {
     syncSceneEditor();
     sceneEditorElements.status.textContent = "Scene moved down.";
     render();
+});
+
+sceneEditorElements.resetStory.addEventListener("click", () => {
+    if (!confirm("Reset the story to its default scenes? Saved scene edits will be lost.")) return;
+
+    scenes = DEFAULT_SCENES.map(scene => ({ ...scene }));
+    selectedSceneIndex = 0;
+    recalculateDuration();
+    saveScenes();
+    syncSceneEditor();
+    state.time = 0;
+    pause();
+    render();
+    sceneEditorElements.status.textContent = "Story reset to defaults.";
 });
 
 function getSceneAtTime(time) {
