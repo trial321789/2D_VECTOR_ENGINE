@@ -209,12 +209,72 @@ function drawTree(x, y, scale = 1) {
     ctx.restore();
 }
 
+function drawPastelBokeh() {
+    const colors = ["#ffffff88", "#ffd9ec99", "#e6d9ff99", "#cfeaff99", "#fff3d699"];
+
+    for (let i = 0; i < 24; i++) {
+        const seed = ((i * 97) % 101) / 101;
+        const drift = (state.time * (0.02 + seed * 0.03) + seed) % 1.2;
+        const x = ((i * 173) % WIDTH) + Math.sin(state.time * 0.3 + i) * 32;
+        const y = HEIGHT - drift * (HEIGHT + 140);
+        const radius = 8 + (i % 5) * 7;
+
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+    }
+}
+
 function drawEnvironmentPreset() {
     const preset = environment.preset;
     const skyColor = environment.sky;
     const groundColor = environment.ground;
 
     if (preset === "countryside") return false;
+
+    if (preset === "pastel") {
+        const pastelSky = ctx.createLinearGradient(0, 0, 0, HEIGHT);
+        pastelSky.addColorStop(0, "#ffd9ec");
+        pastelSky.addColorStop(0.45, "#e6d9ff");
+        pastelSky.addColorStop(0.75, "#cfeaff");
+        pastelSky.addColorStop(1, "#fff3d6");
+
+        ctx.fillStyle = pastelSky;
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+        const sunGlow = ctx.createRadialGradient(540, 240, 20, 540, 240, 280);
+        sunGlow.addColorStop(0, "#fff6c9cc");
+        sunGlow.addColorStop(1, "#fff6c900");
+        ctx.fillStyle = sunGlow;
+        ctx.fillRect(240, 0, 600, 540);
+
+        ellipse(540, 240, 55, 55, "#fff6c9");
+
+        const hills = ["#f7c8e4", "#e3c9f7", "#c9def7"];
+
+        hills.forEach((color, index) => {
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(0, 760 + index * 60);
+            ctx.quadraticCurveTo(WIDTH * 0.35, 610 + index * 55, WIDTH * 0.7, 750 + index * 60);
+            ctx.quadraticCurveTo(WIDTH, 670 + index * 60, WIDTH, 1000);
+            ctx.lineTo(WIDTH, HEIGHT);
+            ctx.lineTo(0, HEIGHT);
+            ctx.closePath();
+            ctx.fill();
+        });
+
+        const ground = ctx.createLinearGradient(0, 940, 0, HEIGHT);
+        ground.addColorStop(0, "#ffe9f2");
+        ground.addColorStop(1, "#f7d8e8");
+        ctx.fillStyle = ground;
+        ctx.fillRect(0, 940, WIDTH, HEIGHT - 940);
+
+        drawPastelBokeh();
+
+        return true;
+    }
 
     ctx.fillStyle = skyColor;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
@@ -518,6 +578,161 @@ safeZonesInput.addEventListener("change", render);
 window.addEventListener("focus", refreshCastUI);
 
 refreshCastUI();
+
+/* =========================================================
+   PROCEDURAL AUDIO
+========================================================= */
+
+const soundBtn = document.getElementById("soundBtn");
+
+const audioState = {
+    context: null,
+    master: null,
+    ambient: null,
+    enabled: true
+};
+
+let lastSfxSceneIndex = -1;
+
+function ensureAudio() {
+    if (audioState.context) {
+        if (audioState.context.state === "suspended") {
+            audioState.context.resume();
+        }
+        return audioState.context;
+    }
+
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextClass) return null;
+
+    audioState.context = new AudioContextClass();
+    audioState.master = audioState.context.createGain();
+    audioState.master.gain.value = 0.3;
+    audioState.master.connect(audioState.context.destination);
+
+    return audioState.context;
+}
+
+function playTone({ frequency = 440, endFrequency = null, duration = 0.25, type = "sine", volume = 0.2, delay = 0 }) {
+    if (!audioState.enabled) return;
+
+    const ctx = ensureAudio();
+    if (!ctx) return;
+
+    const start = ctx.currentTime + delay;
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, start);
+
+    if (endFrequency) {
+        oscillator.frequency.exponentialRampToValueAtTime(endFrequency, start + duration);
+    }
+
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(volume, start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+    oscillator.connect(gain);
+    gain.connect(audioState.master);
+
+    oscillator.start(start);
+    oscillator.stop(start + duration + 0.05);
+}
+
+function playSceneSfx(scene) {
+    if (!audioState.enabled) return;
+
+    if (scene.prop === "red") {
+        playTone({ frequency: 140, endFrequency: 45, duration: 0.5, type: "sawtooth", volume: 0.16 });
+        playTone({ frequency: 320, endFrequency: 620, duration: 0.3, type: "triangle", volume: 0.1, delay: 0.05 });
+    } else if (scene.prop === "green") {
+        playTone({ frequency: 660, duration: 0.18, type: "sine", volume: 0.12 });
+        playTone({ frequency: 880, duration: 0.22, type: "sine", volume: 0.1, delay: 0.12 });
+    } else if (scene.prop === "yellow") {
+        playTone({ frequency: 520, endFrequency: 700, duration: 0.2, type: "triangle", volume: 0.12 });
+    } else {
+        playTone({ frequency: 392, duration: 0.18, type: "sine", volume: 0.08 });
+    }
+}
+
+function startAmbient() {
+    if (!audioState.enabled || audioState.ambient) return;
+
+    const ctx = ensureAudio();
+    if (!ctx) return;
+
+    const ambience = ctx.createGain();
+    ambience.gain.value = 0.0001;
+    ambience.connect(audioState.master);
+
+    const frequencies = [220, 277.18, 329.63, 440];
+
+    const oscillators = frequencies.map((frequency, index) => {
+        const oscillator = ctx.createOscillator();
+        const voiceGain = ctx.createGain();
+
+        oscillator.type = index % 2 ? "sine" : "triangle";
+        oscillator.frequency.value = frequency;
+        voiceGain.gain.value = 0.05 / (index + 1);
+
+        oscillator.connect(voiceGain);
+        voiceGain.connect(ambience);
+        oscillator.start();
+
+        return oscillator;
+    });
+
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+
+    lfo.frequency.value = 0.07;
+    lfoGain.gain.value = 0.04;
+    lfo.connect(lfoGain);
+    lfoGain.connect(ambience.gain);
+    lfo.start();
+
+    ambience.gain.linearRampToValueAtTime(0.18, ctx.currentTime + 3);
+
+    audioState.ambient = { ambience, oscillators, lfo };
+}
+
+function stopAmbient() {
+    if (!audioState.ambient || !audioState.context) return;
+
+    const ctx = audioState.context;
+    const { ambience, oscillators, lfo } = audioState.ambient;
+
+    ambience.gain.cancelScheduledValues(ctx.currentTime);
+    ambience.gain.setValueAtTime(Math.max(0.0001, ambience.gain.value), ctx.currentTime);
+    ambience.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.8);
+
+    setTimeout(() => {
+        oscillators.forEach(oscillator => oscillator.stop());
+        lfo.stop();
+        ambience.disconnect();
+    }, 900);
+
+    audioState.ambient = null;
+}
+
+function setSoundEnabled(enabled) {
+    audioState.enabled = enabled;
+    soundBtn.textContent = enabled ? "SOUND ON" : "SOUND OFF";
+    soundBtn.classList.toggle("primary", enabled);
+
+    if (!enabled) {
+        stopAmbient();
+    } else if (state.playing) {
+        startAmbient();
+    }
+}
+
+soundBtn.addEventListener("click", () => {
+    setSoundEnabled(!audioState.enabled);
+});
 
 /* =========================================================
    CARTOON CHARACTER
@@ -889,18 +1104,6 @@ function drawSafeZones() {
     ctx.restore();
 }
 
-function drawSceneFade(progress) {
-    const edge = Math.min(progress, 1 - progress);
-    const alpha = 1 - clamp(edge / 0.08, 0, 1);
-
-    if (alpha <= 0) return;
-
-    ctx.save();
-    ctx.fillStyle = "rgba(10, 14, 22, " + (alpha * 0.9) + ")";
-    ctx.fillRect(0, 0, WIDTH, HEIGHT);
-    ctx.restore();
-}
-
 function drawVignette() {
     const gradient = ctx.createRadialGradient(
         WIDTH / 2, HEIGHT / 2, HEIGHT * 0.35,
@@ -964,6 +1167,7 @@ function animate(timestamp) {
         state.time = DURATION;
         state.playing = false;
         state.lastFrame = 0;
+        stopAmbient();
     }
 
     render();
@@ -983,12 +1187,17 @@ function play() {
     state.playing = true;
     state.lastFrame = 0;
 
+    startAmbient();
+
     requestAnimationFrame(animate);
 }
 
 function pause() {
     state.playing = false;
     state.lastFrame = 0;
+
+    stopAmbient();
+
     render();
 }
 
@@ -1010,6 +1219,8 @@ async function exportVideo() {
     if (state.exporting) return;
 
     const supported = [
+        "video/mp4;codecs=avc1",
+        "video/mp4",
         "video/webm;codecs=vp9",
         "video/webm;codecs=vp8",
         "video/webm"
@@ -1021,7 +1232,7 @@ async function exportVideo() {
 
     if (!mimeType) {
         exportStatus.textContent =
-            "WebM recording is not supported by this browser.";
+            "Video recording is not supported by this browser.";
         return;
     }
 
@@ -1055,7 +1266,7 @@ async function exportVideo() {
         const link = document.createElement("a");
 
         link.href = url;
-        link.download = "2D_VECTOR_STORY.webm";
+        link.download = "2D_VECTOR_STORY." + (mimeType.includes("mp4") ? "mp4" : "webm");
 
         link.click();
 
@@ -1603,6 +1814,12 @@ function drawStory() {
     const progress = sceneProgress(current.start, current.end);
     const originalPreset = environment.preset;
 
+    if (state.playing && current.index !== lastSfxSceneIndex) {
+        playSceneSfx(scene);
+    }
+
+    lastSfxSceneIndex = current.index;
+
     if (scene.environment && scene.environment !== "current") {
         environment.preset = scene.environment;
     }
@@ -1634,8 +1851,6 @@ function drawStory() {
 
     roundedRect(55, 90, 610, 75, 18, "#172538cc");
     text(scene.title.toUpperCase(), 360, 137, 30, "#ffffff");
-
-    drawSceneFade(progress);
 
     sceneInfo.textContent =
         "Scene " + (current.index + 1) + " of " + scenes.length + " — " + scene.title +

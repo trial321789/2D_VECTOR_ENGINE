@@ -18,16 +18,20 @@ Procedural cartoon story production in the browser, built for short vertical
   expressions, pop-in speech bubbles, prop glow, confetti and vignette
 - Scene-based timeline editor (add, delete, reorder, edit scenes)
 - Per-scene settings: title, duration, dialogue, caption, background,
-  story prop, character visibility, horizontal positions and camera zoom
+  story prop, character visibility, horizontal positions, camera zoom and
+  camera motion
 - Character cast: assign characters saved in the Character Builder to
   Character A / Character B (colors, hairstyle and expression carry over)
 - Kinetic word-by-word captions with current-word highlight
 - Reel UI safe-zone guides for the preview
-- Scene fades and animated camera zoom per scene
-- Environment presets (countryside, village, city, forest, park, room) with
-  configurable sky and ground colors
+- Hard cuts between scenes with animated camera work per scene
+- Procedural audio: synthesized ambient pad plus per-scene sound effects
+  (toggle with the SOUND button; no audio files needed)
+- Pastel Dream environment preset with drifting bokeh and soft gradients
+- Environment presets (countryside, village, city, forest, park, room,
+  pastel) with configurable sky and ground colors
 - Scene and environment settings persist in `localStorage`
-- WebM export of the rendered animation
+- Video export: MP4 when the browser supports it, otherwise WebM
 - Separate **Character Builder** page for designing reusable cartoon characters
 
 ## Project structure
