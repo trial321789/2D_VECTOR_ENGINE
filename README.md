@@ -10,6 +10,12 @@ Procedural cartoon story production in the browser, built for short vertical
 ## Features
 
 - Live 720x1280 story preview with play / pause / reset and a scrubbable timeline
+- Docked animation-editor workspace with a multi-track timeline
+  (scenes, backgrounds, characters, props, dialogue) and timeline zoom
+- Code-driven camera: eased push-in / pull-out, start punch, focus on the
+  action, pan left/right and shake (auto-selected per scene)
+- Visual polish: outlined characters with walk bounce, hairstyles and
+  expressions, pop-in speech bubbles, prop glow, confetti and vignette
 - Scene-based timeline editor (add, delete, reorder, edit scenes)
 - Per-scene settings: title, duration, dialogue, caption, background,
   story prop, character visibility, horizontal positions and camera zoom

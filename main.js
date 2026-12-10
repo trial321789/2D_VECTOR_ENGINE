@@ -134,18 +134,30 @@ function sceneProgress(start, end) {
     return clamp((state.time - start) / (end - start), 0, 1);
 }
 
-function roundedRect(x, y, w, h, r, color) {
+function roundedRect(x, y, w, h, r, color, strokeColor, strokeWidth = 3) {
     ctx.fillStyle = color;
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, r);
     ctx.fill();
+
+    if (strokeColor) {
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = strokeWidth;
+        ctx.stroke();
+    }
 }
 
-function ellipse(x, y, rx, ry, color) {
+function ellipse(x, y, rx, ry, color, strokeColor, strokeWidth = 3) {
     ctx.fillStyle = color;
     ctx.beginPath();
     ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
     ctx.fill();
+
+    if (strokeColor) {
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = strokeWidth;
+        ctx.stroke();
+    }
 }
 
 function line(x1, y1, x2, y2, color, width = 5) {
@@ -298,6 +310,14 @@ function drawBackground() {
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
+    // Sun glow
+    const sunGlow = ctx.createRadialGradient(570, 160, 20, 570, 160, 150);
+    sunGlow.addColorStop(0, "#ffe9a8");
+    sunGlow.addColorStop(0.45, "#ffdc7955");
+    sunGlow.addColorStop(1, "#ffdc7900");
+    ctx.fillStyle = sunGlow;
+    ctx.fillRect(410, 0, 320, 320);
+
     // Sun
     ellipse(570, 160, 65, 65, "#ffdc79");
 
@@ -305,17 +325,29 @@ function drawBackground() {
     drawCloud(430, 270, 0.8);
 
     // Distant hills
+    ctx.fillStyle = "#b9e0a0";
+    ctx.beginPath();
+    ctx.moveTo(0, 620);
+    ctx.quadraticCurveTo(170, 400, 340, 610);
+    ctx.quadraticCurveTo(530, 380, 720, 600);
+    ctx.lineTo(720, 900);
+    ctx.lineTo(0, 900);
+    ctx.fill();
+
     ctx.fillStyle = "#a1d28a";
     ctx.beginPath();
-    ctx.moveTo(0, 640);
-    ctx.quadraticCurveTo(170, 420, 340, 630);
-    ctx.quadraticCurveTo(530, 400, 720, 620);
+    ctx.moveTo(0, 670);
+    ctx.quadraticCurveTo(200, 500, 380, 660);
+    ctx.quadraticCurveTo(560, 500, 720, 650);
     ctx.lineTo(720, 900);
     ctx.lineTo(0, 900);
     ctx.fill();
 
     // Grass
-    ctx.fillStyle = COLORS.grass;
+    const grass = ctx.createLinearGradient(0, 650, 0, HEIGHT);
+    grass.addColorStop(0, COLORS.grass);
+    grass.addColorStop(1, COLORS.grassDark);
+    ctx.fillStyle = grass;
     ctx.fillRect(0, 650, WIDTH, 630);
 
     drawTree(90, 810, 1.0);
@@ -493,6 +525,7 @@ refreshCastUI();
 
 function drawCharacter(character, design, name) {
     const walk = Math.sin(character.walk) * 9;
+    const bob = Math.abs(Math.sin(character.walk)) * 4;
     const arm = character.arm;
 
     const x = character.x;
@@ -501,6 +534,7 @@ function drawCharacter(character, design, name) {
     const skin = design.skin;
     const shirt = design.shirt;
     const pants = design.pants;
+    const ink = "#1f2b3c";
 
     ctx.save();
     ctx.translate(x, y);
@@ -508,26 +542,42 @@ function drawCharacter(character, design, name) {
     // Shadow
     ellipse(0, 8, 57, 14, "#00000025");
 
-    // Legs
-    line(-17, -100, -22 + walk, -8, pants, 16);
-    line(17, -100, 22 - walk, -8, pants, 16);
+    ctx.translate(0, -bob);
+
+    // Legs (outline + fill)
+    line(-17, -100, -22 + walk, -8, ink, 20);
+    line(17, -100, 22 - walk, -8, ink, 20);
+    line(-17, -100, -22 + walk, -8, pants, 15);
+    line(17, -100, 22 - walk, -8, pants, 15);
 
     // Shoes
-    line(-22 + walk, -8, -38 + walk, -5, "#34475d", 13);
-    line(22 - walk, -8, 38 - walk, -5, "#34475d", 13);
+    line(-22 + walk, -8, -38 + walk, -5, ink, 17);
+    line(22 - walk, -8, 38 - walk, -5, ink, 17);
+    line(-22 + walk, -8, -38 + walk, -5, "#34475d", 12);
+    line(22 - walk, -8, 38 - walk, -5, "#34475d", 12);
 
-    // Arms
-    line(-32, -215, -52 + arm * 20, -145, skin, 16);
-    line(32, -215, 52 - arm * 20, -145, skin, 16);
+    // Arms (outline + fill)
+    line(-32, -215, -52 + arm * 20, -145, ink, 20);
+    line(32, -215, 52 - arm * 20, -145, ink, 20);
+    line(-32, -215, -52 + arm * 20, -145, skin, 15);
+    line(32, -215, 52 - arm * 20, -145, skin, 15);
+
+    // Hands
+    ellipse(-52 + arm * 20, -145, 9, 9, skin, ink, 2);
+    ellipse(52 - arm * 20, -145, 9, 9, skin, ink, 2);
 
     // Body
-    roundedRect(-38, -245, 76, 145, 22, shirt);
+    roundedRect(-38, -245, 76, 145, 22, shirt, ink, 3);
 
     // Neck
-    roundedRect(-13, -275, 26, 40, 8, skin);
+    roundedRect(-13, -275, 26, 40, 8, skin, ink, 2);
 
     // Head
-    ellipse(0, -310, 49, 54, skin);
+    ellipse(0, -310, 49, 54, skin, ink, 3);
+
+    // Cheeks
+    ellipse(-29, -295, 7, 4, "#e88d8d66");
+    ellipse(29, -295, 7, 4, "#e88d8d66");
 
     drawCharacterHair(design);
     drawCharacterFace(character, design);
@@ -577,6 +627,10 @@ function drawCharacterHair(design) {
 
     ctx.closePath();
     ctx.fill();
+
+    ctx.strokeStyle = "#1f2b3c";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
 }
 
 function drawCharacterFace(character, design) {
@@ -590,8 +644,10 @@ function drawCharacterFace(character, design) {
         ellipse(-17, -315, 4, blink ? 1 : 5, eye);
         ellipse(17, -315, 4, blink ? 1 : 5, eye);
     } else {
-        ellipse(-17, -315, 5, blink ? 1 : 7, eye);
-        ellipse(17, -315, 5, blink ? 1 : 7, eye);
+        ellipse(-17, -315, 6, blink ? 1 : 8, "#ffffff");
+        ellipse(17, -315, 6, blink ? 1 : 8, "#ffffff");
+        ellipse(-17, -315, 4, blink ? 1 : 6, eye);
+        ellipse(17, -315, 4, blink ? 1 : 6, eye);
     }
 
     if (expression === "angry") {
@@ -625,9 +681,13 @@ function drawCharacterFace(character, design) {
    SPEECH BUBBLE
 ========================================================= */
 
-function drawSpeechBubble(message, x, y, alpha = 1) {
+function drawSpeechBubble(message, x, y, alpha = 1, scale = 1) {
     ctx.save();
     ctx.globalAlpha = alpha;
+
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.translate(-x, -y);
 
     const width = 440;
     const height = 105;
@@ -747,10 +807,57 @@ function updateCamera() {
     const scene = current.scene;
     const span = Math.max(0.001, current.end - current.start);
     const progress = clamp((state.time - current.start) / span, 0, 1);
-    const target = clamp(Number(scene.cameraZoom) || 1, 1, 1.6);
 
-    state.cameraZoom = 1 + (target - 1) * easeInOut(progress);
-    state.cameraX = 0;
+    const baseZoom = clamp(Number(scene.cameraZoom) || 1, 1, 1.6);
+    const motion = scene.cameraMotion || "auto";
+
+    const resolved = motion === "auto"
+        ? (scene.prop === "red" ? "shake" : "push-in")
+        : motion;
+
+    const target = Math.max(
+        baseZoom,
+        resolved === "shake" ? 1.08 :
+        resolved === "push-in" ? 1.05 :
+        baseZoom
+    );
+
+    let zoom;
+
+    if (resolved === "pull-out") {
+        zoom = target - (target - 1) * easeInOut(progress);
+    } else if (resolved === "static") {
+        zoom = baseZoom;
+    } else {
+        zoom = 1 + (target - 1) * easeInOut(progress);
+    }
+
+    // Quick punch-in at the start of every scene.
+    zoom *= 1 + 0.03 * Math.sin(Math.min(progress / 0.12, 1) * Math.PI);
+
+    let focusX = WIDTH / 2;
+
+    if (scene.prop && scene.prop !== "none") {
+        focusX = 360;
+    } else if (scene.showA && scene.showB) {
+        focusX = (Number(scene.charAX) + Number(scene.charBX)) / 2;
+    } else if (scene.showA) {
+        focusX = Number(scene.charAX);
+    } else if (scene.showB) {
+        focusX = Number(scene.charBX);
+    }
+
+    if (resolved === "pan-left") focusX += 70 * (1 - 2 * progress);
+    if (resolved === "pan-right") focusX -= 70 * (1 - 2 * progress);
+
+    let offsetX = (WIDTH / 2 - focusX) * (zoom - 1) * 0.8;
+
+    if (resolved === "shake") {
+        offsetX += Math.sin(state.time * 53) * 7;
+    }
+
+    state.cameraZoom = zoom;
+    state.cameraX = offsetX;
 }
 
 function drawSafeZones() {
@@ -794,6 +901,17 @@ function drawSceneFade(progress) {
     ctx.restore();
 }
 
+function drawVignette() {
+    const gradient = ctx.createRadialGradient(
+        WIDTH / 2, HEIGHT / 2, HEIGHT * 0.35,
+        WIDTH / 2, HEIGHT / 2, HEIGHT * 0.72
+    );
+    gradient.addColorStop(0, "#00000000");
+    gradient.addColorStop(1, "#0a0e16aa");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+}
+
 function render() {
     ctx.clearRect(0, 0, WIDTH, HEIGHT);
 
@@ -816,6 +934,7 @@ function render() {
 
     ctx.restore();
 
+    drawVignette();
     drawSafeZones();
 
     updateInterface();
@@ -1103,7 +1222,8 @@ function loadScenes() {
                 duration: clamp(Number(scene.duration) || 5, 1, 120),
                 charAX: clamp(Number(scene.charAX) || 245, 50, 670),
                 charBX: clamp(Number(scene.charBX) || 485, 50, 670),
-                cameraZoom: clamp(Number(scene.cameraZoom) || 1, 1, 1.6)
+                cameraZoom: clamp(Number(scene.cameraZoom) || 1, 1, 1.6),
+                cameraMotion: typeof scene.cameraMotion === "string" ? scene.cameraMotion : "auto"
             }));
         }
     } catch (error) {
@@ -1131,6 +1251,7 @@ const sceneEditorElements = {
     charAX: document.getElementById("sceneCharAXInput"),
     charBX: document.getElementById("sceneCharBXInput"),
     cameraZoom: document.getElementById("sceneCameraInput"),
+    cameraMotion: document.getElementById("sceneCameraMotionInput"),
     status: document.getElementById("sceneEditorStatus"),
     total: document.getElementById("totalDurationDisplay"),
     add: document.getElementById("addSceneBtn"),
@@ -1314,6 +1435,7 @@ function syncSceneEditor() {
     sceneEditorElements.charAX.value = scene.charAX;
     sceneEditorElements.charBX.value = scene.charBX;
     sceneEditorElements.cameraZoom.value = scene.cameraZoom ?? 1;
+    sceneEditorElements.cameraMotion.value = scene.cameraMotion || "auto";
 
     sceneEditorElements.remove.disabled = scenes.length <= 1;
     sceneEditorElements.up.disabled = selectedSceneIndex === 0;
@@ -1361,6 +1483,7 @@ sceneEditorElements.showB.addEventListener("change", event => updateSelectedScen
 sceneEditorElements.charAX.addEventListener("change", event => updateSelectedScene("charAX", event.target.value));
 sceneEditorElements.charBX.addEventListener("change", event => updateSelectedScene("charBX", event.target.value));
 sceneEditorElements.cameraZoom.addEventListener("change", event => updateSelectedScene("cameraZoom", event.target.value));
+sceneEditorElements.cameraMotion.addEventListener("change", event => updateSelectedScene("cameraMotion", event.target.value));
 
 sceneEditorElements.add.addEventListener("click", () => {
     const source = scenes[selectedSceneIndex] || DEFAULT_SCENES[0];
@@ -1434,9 +1557,42 @@ function drawSceneProp(prop) {
     if (!prop || prop === "none") return;
 
     const buttonColor = prop === "red" ? "#ff4b3e" : prop === "green" ? "#30b66a" : "#273d56";
-    roundedRect(300, 610, 120, 95, 15, "#e6b84c");
-    roundedRect(325, 630, 70, 55, 8, buttonColor);
+    const glowColor = prop === "red" ? "#ff4b3e" : prop === "green" ? "#30b66a" : "#ffd95a";
+
+    const pulse = 0.5 + 0.5 * Math.sin(state.time * 3);
+    const glowRadius = 130 + pulse * 35;
+
+    const glow = ctx.createRadialGradient(360, 657, 15, 360, 657, glowRadius);
+    glow.addColorStop(0, glowColor + "66");
+    glow.addColorStop(1, glowColor + "00");
+    ctx.fillStyle = glow;
+    ctx.fillRect(360 - glowRadius, 657 - glowRadius, glowRadius * 2, glowRadius * 2);
+
+    roundedRect(300, 610, 120, 95, 15, "#e6b84c", "#8a6420", 3);
+    roundedRect(325, 630, 70, 55, 8, buttonColor, "#1f2b3c", 2);
     ellipse(360, 657, prop === "yellow" ? 8 : 18, prop === "yellow" ? 8 : 18, prop === "yellow" ? "#ffffff" : buttonColor);
+    ellipse(352, 647, prop === "yellow" ? 3 : 6, 4, "#ffffff55");
+}
+
+function drawConfetti(progress) {
+    const colors = ["#ffd95a", "#ff6b6b", "#6bd5ff", "#7dff9b", "#ff9de2"];
+
+    for (let i = 0; i < 26; i++) {
+        const seed = ((i * 137) % 100) / 100;
+        const fall = (progress * 1.6 + seed) % 1;
+        const x = 360 + Math.sin(i * 2.3 + progress * 6) * (110 + seed * 200);
+        const y = 120 + fall * 700;
+        const size = 5 + (i % 3) * 3;
+        const alpha = Math.sin(fall * Math.PI);
+
+        ctx.save();
+        ctx.globalAlpha = clamp(alpha, 0, 1);
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.translate(x, y);
+        ctx.rotate(progress * 8 + i);
+        ctx.fillRect(-size / 2, -size / 2, size, size * 1.6);
+        ctx.restore();
+    }
 }
 
 function drawStory() {
@@ -1444,6 +1600,7 @@ function drawStory() {
 
     const current = getSceneAtTime(state.time);
     const scene = current.scene;
+    const progress = sceneProgress(current.start, current.end);
     const originalPreset = environment.preset;
 
     if (scene.environment && scene.environment !== "current") {
@@ -1461,19 +1618,24 @@ function drawStory() {
 
     drawSceneProp(scene.prop);
 
+    if (scene.prop === "red") {
+        drawConfetti(progress);
+    }
+
     if (scene.dialogue && scene.dialogue.trim()) {
         const speakerX = scene.showB ? scene.charBX : scene.charAX;
-        drawSpeechBubble(scene.dialogue, clamp(speakerX, 240, 480), 490);
+        const bubbleScale = 0.85 + 0.15 * easeInOut(clamp(progress / 0.18, 0, 1));
+        drawSpeechBubble(scene.dialogue, clamp(speakerX, 240, 480), 490, 1, bubbleScale);
     }
 
     if (scene.caption && scene.caption.trim()) {
-        drawCaption(scene.caption, sceneProgress(current.start, current.end));
+        drawCaption(scene.caption, progress);
     }
 
     roundedRect(55, 90, 610, 75, 18, "#172538cc");
     text(scene.title.toUpperCase(), 360, 137, 30, "#ffffff");
 
-    drawSceneFade(sceneProgress(current.start, current.end));
+    drawSceneFade(progress);
 
     sceneInfo.textContent =
         "Scene " + (current.index + 1) + " of " + scenes.length + " — " + scene.title +
