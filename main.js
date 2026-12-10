@@ -1158,6 +1158,123 @@ function recalculateDuration() {
     sceneEditorElements.total.textContent = "Total duration: " + DURATION + " seconds";
 }
 
+/* =========================================================
+   STAGE 6 - PROFESSIONAL EDITOR WORKSPACE
+========================================================= */
+
+let timelineZoom = 1;
+
+function formatTimelineTime(seconds) {
+    const value = Math.max(0, Math.floor(seconds));
+    return String(Math.floor(value / 60)).padStart(2, "0") + ":" + String(value % 60).padStart(2, "0");
+}
+
+function renderTimeline() {
+    const sceneTrack = document.getElementById("timelineSceneTrack");
+    const backgroundTrack = document.getElementById("timelineBackgroundTrack");
+    const characterTrack = document.getElementById("timelineCharacterTrack");
+    const propTrack = document.getElementById("timelinePropTrack");
+    const dialogueTrack = document.getElementById("timelineDialogueTrack");
+    const ruler = document.getElementById("timelineRuler");
+    if (!sceneTrack || !ruler) return;
+
+    const total = Math.max(1, DURATION);
+    const trackWidth = Math.max(700, total * 55 * timelineZoom);
+    document.querySelectorAll(".timeline-ruler, .timeline-track-content").forEach(el => {
+        el.style.width = trackWidth + "px";
+        el.style.minWidth = trackWidth + "px";
+    });
+
+    ruler.innerHTML = "";
+    const interval = total > 90 ? 10 : total > 45 ? 5 : 5;
+    for (let second = 0; second <= total; second += interval) {
+        const mark = document.createElement("span");
+        mark.className = "ruler-mark";
+        mark.style.left = (second / total * 100) + "%";
+        mark.textContent = second + "s";
+        ruler.appendChild(mark);
+    }
+
+    [sceneTrack, backgroundTrack, characterTrack, propTrack, dialogueTrack].forEach(track => {
+        track.innerHTML = "";
+    });
+
+    scenes.forEach((scene, index) => {
+        const duration = Math.max(1, Number(scene.duration) || 1);
+        const makeClip = (track, className, label) => {
+            const clip = document.createElement("div");
+            clip.className = "timeline-clip " + className + (index === selectedSceneIndex ? " selected" : "");
+            clip.style.flex = duration + " 1 0";
+            clip.style.minWidth = Math.max(70, duration * 12) + "px";
+            clip.title = scene.title + " — " + duration + " seconds";
+            clip.textContent = label;
+            clip.addEventListener("click", () => selectTimelineScene(index));
+            track.appendChild(clip);
+        };
+
+        makeClip(sceneTrack, "clip-scene", (index + 1) + ". " + scene.title);
+        makeClip(backgroundTrack, "clip-background", scene.environment === "current" ? "Environment" : scene.environment);
+        makeClip(characterTrack, "clip-character", (scene.showA ? "A" : "") + (scene.showB ? " + B" : "") || "Hidden");
+        makeClip(propTrack, "clip-prop", scene.prop === "none" ? "No prop" : scene.prop + " prop");
+        makeClip(dialogueTrack, "clip-dialogue", scene.dialogue ? "Dialogue" : (scene.caption ? "Caption" : "—"));
+    });
+
+    const count = document.getElementById("timelineSceneCount");
+    if (count) count.textContent = scenes.length + " SCENES";
+    const totalLabel = document.getElementById("timelineTotal");
+    if (totalLabel) totalLabel.textContent = "TOTAL: " + formatTimelineTime(DURATION);
+    updateTimelinePlayhead();
+}
+
+function selectTimelineScene(index) {
+    selectedSceneIndex = clamp(index, 0, scenes.length - 1);
+    const start = scenes.slice(0, selectedSceneIndex).reduce((sum, scene) => sum + Number(scene.duration), 0);
+    pause();
+    state.time = start;
+    syncSceneEditor();
+    render();
+}
+
+function updateTimelinePlayhead() {
+    const playhead = document.getElementById("timelinePlayhead");
+    if (!playhead) return;
+    playhead.style.left = (clamp(state.time / Math.max(1, DURATION), 0, 1) * 100) + "%";
+}
+
+function initializeEditorWorkspace() {
+    const transport = document.querySelector(".transport");
+    const transportTarget = document.getElementById("timelineTransport");
+    if (transport && transportTarget) transportTarget.appendChild(transport);
+
+    document.querySelectorAll("[data-dock]").forEach(button => {
+        button.addEventListener("click", () => {
+            document.querySelectorAll("[data-dock]").forEach(tab => tab.classList.toggle("active", tab === button));
+            document.querySelectorAll(".dock-content").forEach(panel => {
+                panel.hidden = panel.id !== button.dataset.dock;
+            });
+        });
+    });
+
+    document.getElementById("timelineZoomIn")?.addEventListener("click", () => {
+        timelineZoom = Math.min(3, timelineZoom * 1.25);
+        renderTimeline();
+    });
+    document.getElementById("timelineZoomOut")?.addEventListener("click", () => {
+        timelineZoom = Math.max(0.5, timelineZoom / 1.25);
+        renderTimeline();
+    });
+    document.getElementById("timelineFit")?.addEventListener("click", () => {
+        timelineZoom = 1;
+        renderTimeline();
+    });
+
+    document.querySelectorAll(".tool-button").forEach(button => {
+        button.addEventListener("click", () => {
+            document.querySelectorAll(".tool-button").forEach(tool => tool.classList.toggle("active", tool === button));
+        });
+    });
+}
+
 function renderSceneList() {
     sceneEditorElements.list.innerHTML = "";
 
@@ -1179,6 +1296,7 @@ function renderSceneList() {
 
         sceneEditorElements.list.appendChild(button);
     });
+    renderTimeline();
 }
 
 function syncSceneEditor() {
@@ -1375,10 +1493,14 @@ function updateInterface() {
     statusDisplay.textContent =
         state.exporting ? "EXPORTING" :
         state.playing ? "PLAYING" : "READY";
+
+    updateTimelinePlayhead();
 }
 
+initializeEditorWorkspace();
 recalculateDuration();
 syncSceneEditor();
+renderTimeline();
 
 /* =========================================================
    INITIALIZATION

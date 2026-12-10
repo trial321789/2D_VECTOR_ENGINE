@@ -25,7 +25,24 @@
             </div>
         </header>
 
+        <nav class="app-menubar">
+            <div class="menu-group">
+                <span class="menu-brand">VECTOR</span>
+                <span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Modify</span><span>Control</span><span>Help</span>
+            </div>
+            <div class="menu-project">2D VECTOR ENGINE <span>●</span> THE WRONG BUTTON</div>
+        </nav>
+
         <main class="workspace">
+
+            <nav class="tool-rail" aria-label="Editor tools">
+                <button class="tool-button active" type="button" title="Select">↖</button>
+                <button class="tool-button" type="button" title="Move">✥</button>
+                <button class="tool-button" type="button" title="Draw">✎</button>
+                <button class="tool-button" type="button" title="Shape">□</button>
+                <button class="tool-button" type="button" title="Text">T</button>
+                <button class="tool-button" type="button" title="Zoom">⌕</button>
+            </nav>
 
             <section class="preview-panel">
 
@@ -56,8 +73,35 @@
             </section>
 
             <aside class="settings-panel">
+                <div class="dock-tabs">
+                    <button type="button" class="dock-tab active" data-dock="propertiesPanel">PROPERTIES</button>
+                    <button type="button" class="dock-tab" data-dock="libraryPanel">LIBRARY</button>
+                </div>
 
-                <h2>STORY SETTINGS</h2>
+                <div id="libraryPanel" class="dock-content" hidden>
+                    <h2>PROJECT LIBRARY</h2>
+                    <div class="library-group">
+                        <h3>CHARACTERS</h3>
+                        <div class="library-item">● Character A <small>Vector character</small></div>
+                        <div class="library-item">● Character B <small>Vector character</small></div>
+                    </div>
+                    <div class="library-group">
+                        <h3>ENVIRONMENTS</h3>
+                        <div class="library-item">▧ Background presets <small>Procedural environments</small></div>
+                    </div>
+                    <div class="library-group">
+                        <h3>PROPS</h3>
+                        <div class="library-item">◆ Story props <small>Scene-generated objects</small></div>
+                    </div>
+                    <div class="library-group">
+                        <h3>MEDIA</h3>
+                        <div class="library-item">♫ Audio assets <small>Audio system not yet added</small></div>
+                    </div>
+                    <p class="library-note">Project assets will be managed here as the asset system is developed.</p>
+                </div>
+
+                <div id="propertiesPanel" class="dock-content">
+                    <h2>PROPERTIES</h2>
 
                 <label>Story title</label>
                 <div class="setting-value">
@@ -196,9 +240,52 @@
                     <p id="totalDurationDisplay" class="scene-editor-status">Total duration: 30 seconds</p>
                 </section>
 
+                </div>
             </aside>
 
         </main>
+
+        <section class="timeline-dock">
+            <div class="timeline-toolbar">
+                <div class="timeline-heading">TIMELINE <span id="timelineSceneCount">5 SCENES</span></div>
+                <div class="timeline-tools">
+                    <button type="button" id="timelineZoomOut" title="Zoom out">−</button>
+                    <button type="button" id="timelineZoomIn" title="Zoom in">+</button>
+                    <button type="button" id="timelineFit" title="Fit timeline">FIT</button>
+                </div>
+            </div>
+            <div class="timeline-scroll" id="timelineScroll">
+                <div class="timeline-ruler-row">
+                    <div class="track-label ruler-label">TIME / SECONDS</div>
+                    <div class="timeline-ruler" id="timelineRuler"></div>
+                </div>
+                <div class="timeline-track-row scene-track">
+                    <div class="track-label">SCENES</div>
+                    <div class="timeline-track-content" id="timelineSceneTrack"></div>
+                </div>
+                <div class="timeline-track-row">
+                    <div class="track-label">BACKGROUND</div>
+                    <div class="timeline-track-content" id="timelineBackgroundTrack"></div>
+                </div>
+                <div class="timeline-track-row">
+                    <div class="track-label">CHARACTERS</div>
+                    <div class="timeline-track-content" id="timelineCharacterTrack"></div>
+                </div>
+                <div class="timeline-track-row">
+                    <div class="track-label">PROPS</div>
+                    <div class="timeline-track-content" id="timelinePropTrack"></div>
+                </div>
+                <div class="timeline-track-row">
+                    <div class="track-label">DIALOGUE / CAPTIONS</div>
+                    <div class="timeline-track-content" id="timelineDialogueTrack"></div>
+                </div>
+                <div class="timeline-playhead" id="timelinePlayhead"></div>
+            </div>
+            <div class="timeline-bottom">
+                <div class="timeline-transport" id="timelineTransport"></div>
+                <div class="timeline-total" id="timelineTotal">TOTAL: 00:30</div>
+            </div>
+        </section>
 
         <footer>
             PROCEDURAL VECTOR STORY GENERATOR

@@ -231,6 +231,299 @@ button.primary:hover {
     color: #57d99b;
 }
 
+/* =========================================================
+   STAGE 6 - PROFESSIONAL ANIMATION EDITOR WORKSPACE
+========================================================= */
+
+html, body {
+    height: 100%;
+    overflow: hidden;
+}
+
+#app {
+    height: 100vh;
+    min-height: 620px;
+    overflow: hidden;
+}
+
+.topbar {
+    min-height: 54px;
+    height: 54px;
+    padding: 7px 14px;
+    flex-shrink: 0;
+}
+
+.topbar h1 { font-size: 15px; }
+.topbar p { display: none; }
+.topbar button { padding: 8px 12px; font-size: 11px; }
+
+.app-menubar {
+    height: 34px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    background: #111722;
+    border-bottom: 1px solid #30394a;
+    color: #b9c5d6;
+    font-size: 11px;
+}
+
+.menu-group { display: flex; align-items: center; gap: 18px; }
+.menu-group span:not(.menu-brand) { cursor: default; }
+.menu-brand { color: #58a0ff; font-weight: 800; letter-spacing: 1px; }
+.menu-project { color: #8999ae; }
+.menu-project span { color: #53d69b; margin: 0 8px; }
+
+.workspace {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) 300px;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+.tool-rail {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 4px;
+    background: #151d2a;
+    border-right: 1px solid #30394a;
+}
+
+.tool-button {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 5px;
+    font-size: 17px;
+    background: transparent;
+    border-color: transparent;
+    color: #aebbd0;
+}
+.tool-button.active { background: #245da4; border-color: #438be8; color: #fff; }
+
+.preview-panel {
+    grid-column: 2;
+    grid-row: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border: 0;
+    border-radius: 0;
+    border-right: 1px solid #30394a;
+    background: #202938;
+}
+
+.panel-heading { height: 34px; min-height: 34px; font-size: 10px; }
+.stage {
+    flex: 1;
+    min-height: 0;
+    padding: 12px;
+    overflow: hidden;
+    background-color: #202938;
+    background-image: linear-gradient(45deg, #263244 25%, transparent 25%), linear-gradient(-45deg, #263244 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #263244 75%), linear-gradient(-45deg, transparent 75%, #263244 75%);
+    background-size: 22px 22px;
+    background-position: 0 0, 0 11px, 11px -11px, -11px 0;
+}
+
+#storyCanvas {
+    height: min(100%, 680px);
+    width: auto;
+    max-width: 100%;
+}
+
+.settings-panel {
+    grid-column: 3;
+    grid-row: 1;
+    min-height: 0;
+    padding: 0;
+    overflow-y: auto;
+    border: 0;
+    border-radius: 0;
+    background: #181f2c;
+}
+
+.dock-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    height: 38px;
+    display: flex;
+    background: #141b27;
+    border-bottom: 1px solid #30394a;
+}
+.dock-tab {
+    flex: 1;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #8292a9;
+    font-size: 10px;
+}
+.dock-tab.active { color: #fff; background: #202b3b; border-bottom: 2px solid #3688ff; }
+.dock-content { padding: 14px; }
+.dock-content[hidden] { display: none !important; }
+.dock-content h2 { margin: 5px 0 16px; font-size: 12px; }
+
+.library-group { margin: 16px 0; }
+.library-group h3 { margin-bottom: 8px; color: #8192aa; font-size: 10px; letter-spacing: 1px; }
+.library-item { padding: 11px; margin-bottom: 6px; border: 1px solid #354258; border-radius: 5px; background: #202b3a; color: #dce5f1; font-size: 11px; }
+.library-item small { display: block; margin: 5px 0 0 18px; color: #8495aa; font-size: 10px; }
+.library-note { margin-top: 20px; color: #8292a9; font-size: 10px; line-height: 1.6; }
+
+.settings-panel label { margin-top: 12px; }
+.settings-panel hr { margin: 16px 0; }
+.scene-editor { margin-top: 10px; }
+.scene-list { max-height: 125px; overflow-y: auto; }
+.scene-fields input, .scene-fields select { min-height: 32px; }
+
+.transport {
+    min-height: 38px;
+    height: 38px;
+    padding: 5px 12px;
+    gap: 10px;
+    border-top: 1px solid #30394a;
+    background: #171f2c;
+}
+#timeDisplay { min-width: 90px; font-size: 10px; }
+
+.timeline-dock {
+    height: 255px;
+    min-height: 190px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #171f2c;
+    border-top: 1px solid #3b4659;
+}
+.timeline-toolbar {
+    height: 34px;
+    min-height: 34px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #30394a;
+}
+.timeline-heading { color: #dce5f1; font-size: 10px; font-weight: 800; letter-spacing: 1px; }
+.timeline-heading span { margin-left: 12px; color: #8292a9; font-weight: 400; }
+.timeline-tools { display: flex; gap: 5px; }
+.timeline-tools button { min-width: 28px; padding: 4px 8px; font-size: 10px; }
+
+.timeline-scroll {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding-left: 145px;
+    background: #131b27;
+}
+.timeline-ruler-row, .timeline-track-row {
+    display: flex;
+    height: 34px;
+    min-height: 34px;
+    width: max-content;
+}
+.timeline-ruler-row { height: 25px; min-height: 25px; background: #1c2635; }
+.track-label {
+    position: absolute;
+    left: 0;
+    width: 145px;
+    height: 34px;
+    padding: 10px 9px;
+    z-index: 2;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    background: #202b3a;
+    border-right: 1px solid #3b4659;
+    border-bottom: 1px solid #30394a;
+    color: #aab8cb;
+    font-size: 9px;
+    font-weight: 700;
+}
+.ruler-label { height: 25px; padding-top: 7px; background: #1c2635; }
+.timeline-ruler, .timeline-track-content { position: relative; height: 100%; display: flex; flex: none; }
+.timeline-ruler { border-bottom: 1px solid #3b4659; }
+.ruler-mark { position: absolute; top: 5px; color: #8798ae; font-size: 9px; transform: translateX(-50%); }
+.ruler-mark::before { content: ""; position: absolute; top: 12px; left: 50%; height: 7px; border-left: 1px solid #65758c; }
+.timeline-track-row { position: relative; border-bottom: 1px solid #30394a; }
+.timeline-track-content { gap: 2px; padding: 3px 2px; }
+.timeline-clip {
+    min-width: 70px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding: 0 7px;
+    border: 1px solid #52647d;
+    border-radius: 3px;
+    color: #fff;
+    font-size: 9px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.clip-scene { background: #315f91; }
+.clip-background { background: #326d68; }
+.clip-character { background: #72558e; }
+.clip-prop { background: #8a6840; }
+.clip-dialogue { background: #53627a; }
+.timeline-clip.selected { border: 2px solid #f5c85a; filter: brightness(1.2); }
+.timeline-playhead {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 3;
+    width: 2px;
+    background: #ff5c65;
+    pointer-events: none;
+}
+.timeline-playhead::before { content: ""; position: absolute; top: 0; left: -5px; width: 12px; height: 9px; background: #ff5c65; clip-path: polygon(0 0,100% 0,50% 100%); }
+.timeline-bottom {
+    height: 40px;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    border-top: 1px solid #30394a;
+    background: #1b2533;
+}
+.timeline-transport { flex: 1; min-width: 0; }
+.timeline-transport .transport { border: 0; padding-left: 0; }
+.timeline-total { color: #aab8cb; font-size: 10px; font-variant-numeric: tabular-nums; }
+
+footer { display: none; }
+
+@media (max-width: 900px) {
+    .workspace { grid-template-columns: 36px minmax(0, 1fr) 245px; }
+    .timeline-dock { height: 220px; }
+    .timeline-scroll { padding-left: 115px; }
+    .track-label { width: 115px; }
+}
+
+@media (max-width: 650px) {
+    html, body { overflow: auto; }
+    #app { height: auto; min-height: 100vh; overflow: visible; }
+    .workspace { min-height: 650px; grid-template-columns: 34px minmax(0, 1fr); grid-template-rows: minmax(450px, 1fr) auto; }
+    .settings-panel { grid-column: 1 / -1; grid-row: 2; max-height: 420px; }
+    .preview-panel { grid-column: 2; grid-row: 1; }
+    .tool-rail { grid-column: 1; grid-row: 1; }
+    .timeline-dock { height: 230px; }
+    .menu-project { display: none; }
+}
+
 footer {
     padding: 14px 20px;
     text-align: center;
