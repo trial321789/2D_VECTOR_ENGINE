@@ -98,6 +98,12 @@
 
                 <label for="eyeColor">Eye Color</label>
                 <input type="color" id="eyeColor" value="#292929">
+
+                <label for="roleStyle">Role</label>
+                <select id="roleStyle">
+                    <option value="none" selected>None</option>
+                    <option value="engineer">Engineer</option>
+                </select>
             </div>
 
             <div class="editor-section">
@@ -123,10 +129,13 @@
                 <h2>Expression</h2>
 
                 <div class="expression-buttons">
+                    <button data-expression="neutral">Neutral</button>
                     <button data-expression="happy">Happy</button>
                     <button data-expression="sad">Sad</button>
                     <button data-expression="angry">Angry</button>
                     <button data-expression="surprised">Surprised</button>
+                    <button data-expression="thinking">Thinking</button>
+                    <button data-expression="excited">Excited</button>
                 </div>
             </div>
 

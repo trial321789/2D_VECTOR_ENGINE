@@ -139,7 +139,7 @@
 
                 <label for="castAInput">Character A</label>
                 <select id="castAInput" class="setting-value">
-                    <option value="">Default - Maya</option>
+                    <option value="">Default - Engineer</option>
                 </select>
 
                 <label for="castBInput">Character B</label>
@@ -270,6 +270,81 @@
                             <option value="shake">Shake</option>
                         </select>
 
+                        <h3 class="scene-group-heading">TECHNIQUES</h3>
+
+                        <label for="sceneExpressionAInput">Character A expression</label>
+                        <select id="sceneExpressionAInput">
+                            <option value="neutral">Neutral</option>
+                            <option value="happy">Happy</option>
+                            <option value="sad">Sad</option>
+                            <option value="angry">Angry</option>
+                            <option value="surprised">Surprised</option>
+                            <option value="thinking">Thinking</option>
+                            <option value="excited">Excited</option>
+                        </select>
+
+                        <label for="sceneExpressionBInput">Character B expression</label>
+                        <select id="sceneExpressionBInput">
+                            <option value="neutral">Neutral</option>
+                            <option value="happy">Happy</option>
+                            <option value="sad">Sad</option>
+                            <option value="angry">Angry</option>
+                            <option value="surprised">Surprised</option>
+                            <option value="thinking">Thinking</option>
+                            <option value="excited">Excited</option>
+                        </select>
+
+                        <div class="scene-character-options">
+                            <label><input id="sceneTechnique2dInput" type="checkbox" checked> 2D character animation</label>
+                            <label><input id="sceneCutoutInput" type="checkbox" checked> Cutout layer rig</label>
+                        </div>
+
+                        <label for="sceneDepthInput">2.5D depth: <span id="sceneDepthValue">0.65</span></label>
+                        <input id="sceneDepthInput" type="range" min="0" max="1" step="0.05" value="0.65">
+
+                        <label for="sceneTransitionInput">Scene transition</label>
+                        <select id="sceneTransitionInput">
+                            <option value="cut">Cut</option>
+                            <option value="fade">Fade</option>
+                            <option value="flash">Flash</option>
+                            <option value="slide">Slide</option>
+                            <option value="zoom">Zoom</option>
+                            <option value="whip">Whip pan</option>
+                        </select>
+
+                        <label for="sceneKineticInput">Kinetic typography</label>
+                        <select id="sceneKineticInput">
+                            <option value="reveal">Word reveal</option>
+                            <option value="pop">Pop</option>
+                            <option value="typewriter">Typewriter</option>
+                            <option value="highlight">Highlight</option>
+                            <option value="bounce">Bounce</option>
+                            <option value="wave">Wave</option>
+                        </select>
+
+                        <label for="sceneAccentInput">Motion graphic accent</label>
+                        <select id="sceneAccentInput">
+                            <option value="none">None</option>
+                            <option value="orbit">Orbit rings</option>
+                            <option value="grid">Moving grid</option>
+                            <option value="rays">Light rays</option>
+                            <option value="bars">Diagonal bars</option>
+                        </select>
+
+                        <label for="sceneImageInput">AI image-to-video source</label>
+                        <input id="sceneImageInput" type="file" accept="image/*">
+
+                        <label for="sceneImageMotionInput">Image motion</label>
+                        <select id="sceneImageMotionInput">
+                            <option value="kenburns">Ken Burns</option>
+                            <option value="parallax">Parallax bands</option>
+                            <option value="drift">Drift</option>
+                            <option value="pulse">Pulse</option>
+                        </select>
+
+                        <button id="clearSceneImageBtn" type="button">CLEAR IMAGE</button>
+                        <p id="sceneImageStatus" class="scene-editor-status">No imported image.</p>
+
                         <label for="sceneVoiceoverInput">Voice over</label>
                         <input id="sceneVoiceoverInput" type="text" maxlength="160" placeholder="Narration spoken on scene start">
 
@@ -318,6 +393,10 @@
                 <div class="timeline-track-row">
                     <div class="track-label">DIALOGUE / CAPTIONS</div>
                     <div class="timeline-track-content" id="timelineDialogueTrack"></div>
+                </div>
+                <div class="timeline-track-row">
+                    <div class="track-label">TECHNIQUE</div>
+                    <div class="timeline-track-content" id="timelineTechniqueTrack"></div>
                 </div>
                 <div class="timeline-playhead" id="timelinePlayhead"></div>
             </div>

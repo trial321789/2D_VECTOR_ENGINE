@@ -828,21 +828,23 @@ const CAST_STORAGE_KEY = "VECTOR_ENGINE_CAST_V1";
 const DEFAULT_DESIGNS = {
     a: {
         skin: "#f6d3b8",
-        hair: "#5a3b4a",
-        hairStyle: "long",
-        shirt: "#ff9fc4",
-        pants: "#6a5a8e",
-        eye: "#3a2b3f",
-        expression: "happy"
+        hair: "#3a2b26",
+        hairStyle: "short",
+        shirt: "#e8842f",
+        pants: "#2f3d57",
+        eye: "#2b2b3f",
+        expression: "happy",
+        role: "engineer"
     },
     b: {
         skin: "#e8b48f",
         hair: "#2c2136",
-        hairStyle: "short",
+        hairStyle: "long",
         shirt: "#8fd3e8",
         pants: "#4a5a7a",
         eye: "#2b2b3f",
-        expression: "surprised"
+        expression: "surprised",
+        role: "none"
     }
 };
 
@@ -904,8 +906,8 @@ function fillCastSelect(select, slot, fallbackLabel) {
 
 function refreshCastUI() {
     savedCharacters = loadSavedCharacters();
-    fillCastSelect(castAInput, "a", "Default - Alex");
-    fillCastSelect(castBInput, "b", "Default - Sam");
+    fillCastSelect(castAInput, "a", "Default - Engineer");
+    fillCastSelect(castBInput, "b", "Default - Luna");
 }
 
 function getCastDesign(slot) {
@@ -921,7 +923,8 @@ function getCastDesign(slot) {
         shirt: saved.shirtColor || fallback.shirt,
         pants: saved.pantsColor || fallback.pants,
         eye: saved.eyeColor || fallback.eye,
-        expression: saved.expression || fallback.expression
+        expression: saved.expression || fallback.expression,
+        role: saved.role || fallback.role || "none"
     };
 }
 
@@ -1261,13 +1264,9 @@ function drawCharacter(character, design, name) {
     ellipse(-22 + legSwing, -4, 14, 6, design.pants);
     ellipse(22 - legSwing, -4, 14, 6, design.pants);
 
-    // Stick arms
+    // Back arm
     line(-26, -225, -46 + arm * 16, -160, ink, 6);
-    line(26, -225, 46 - arm * 16, -160, ink, 6);
-
-    // Hands
     ellipse(-48 + arm * 16, -158, 7, 7, skin, ink, 2);
-    ellipse(48 - arm * 16, -158, 7, 7, skin, ink, 2);
 
     // Suit body
     roundedRect(-32, -245, 64, 112, 26, suit, ink, 3);
@@ -1291,6 +1290,14 @@ function drawCharacter(character, design, name) {
     ctx.closePath();
     ctx.fill();
 
+    if (design.role === "engineer") drawEngineerBelt();
+
+    // Front arm
+    line(26, -225, 46 - arm * 16, -160, ink, 6);
+    ellipse(48 - arm * 16, -158, 7, 7, skin, ink, 2);
+
+    if (design.role === "engineer") drawEngineerWrench(48 - arm * 16, -158);
+
     // Neck
     roundedRect(-9, -262, 18, 24, 6, skin, ink, 2);
 
@@ -1303,8 +1310,57 @@ function drawCharacter(character, design, name) {
     ctx.restore();
 }
 
+function drawEngineerHat() {
+    // Goggles resting on the hat brim
+    line(-46, -343, 46, -343, "#3a3f47", 5);
+    ellipse(-18, -343, 13, 9, "#bfe9ff", "#3a3f47", 3);
+    ellipse(18, -343, 13, 9, "#bfe9ff", "#3a3f47", 3);
+    line(-5, -343, 5, -343, "#3a3f47", 3);
+
+    // Hard hat
+    ctx.fillStyle = "#f5c542";
+    ctx.beginPath();
+    ctx.moveTo(-46, -334);
+    ctx.quadraticCurveTo(-44, -382, 0, -384);
+    ctx.quadraticCurveTo(44, -382, 46, -334);
+    ctx.closePath();
+    ctx.fill();
+
+    roundedRect(-55, -338, 110, 12, 6, "#e0a92e");
+    roundedRect(-4, -386, 8, 24, 4, "#f7d46a");
+}
+
+function drawEngineerBelt() {
+    roundedRect(-35, -162, 70, 15, 4, "#5a4028");
+    roundedRect(-27, -158, 19, 19, 3, "#8a6a3f");
+    roundedRect(8, -158, 19, 19, 3, "#8a6a3f");
+    ellipse(0, -153, 5, 5, "#f5c542", "#8a6420", 2);
+}
+
+function drawEngineerWrench(x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-0.45);
+
+    line(0, 4, 0, -28, "#8d99a6", 6);
+
+    ctx.strokeStyle = "#8d99a6";
+    ctx.lineWidth = 6;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(0, -33, 9, 0.6, Math.PI * 1.4);
+    ctx.stroke();
+
+    ctx.restore();
+}
+
 function drawCharacterHair(design) {
     const hair = design.hair;
+
+    if (design.role === "engineer") {
+        drawEngineerHat();
+        return;
+    }
 
     if (design.hairStyle === "bald") return;
 
@@ -1356,26 +1412,41 @@ function drawCharacterHair(design) {
 }
 
 function drawCharacterFace(character, design) {
+    const expression = character.expression || design.expression || "neutral";
     const blink = character.blink;
+    const talk = clamp(character.talk || 0, 0, 1);
     const eyeY = -308;
     const ink = "#20262e";
 
+    const wideEyes = expression === "surprised" || expression === "excited";
+
     // Eyes
-    ellipse(-14, eyeY, 7, blink ? 1 : 9, "#ffffff", ink, 2);
-    ellipse(14, eyeY, 7, blink ? 1 : 9, "#ffffff", ink, 2);
+    ellipse(-14, eyeY, 7, blink ? 1 : wideEyes ? 11 : 9, "#ffffff", ink, 2);
+    ellipse(14, eyeY, 7, blink ? 1 : wideEyes ? 11 : 9, "#ffffff", ink, 2);
 
     if (!blink) {
-        ellipse(-14, eyeY + 2, 3, 4, design.eye);
-        ellipse(14, eyeY + 2, 3, 4, design.eye);
+        const pupilY = expression === "thinking" ? eyeY - 3 : eyeY + 2;
+        const pupilR = wideEyes ? 4 : 3;
+        ellipse(-14, pupilY, pupilR, pupilR + 1, design.eye);
+        ellipse(14, pupilY, pupilR, pupilR + 1, design.eye);
     }
 
     // Brows
-    if (design.expression === "angry") {
+    if (expression === "angry") {
         line(-24, -322, -6, -316, ink, 3);
         line(24, -322, 6, -316, ink, 3);
-    } else if (design.expression === "sad") {
+    } else if (expression === "sad") {
         line(-24, -318, -6, -324, ink, 3);
         line(24, -318, 6, -324, ink, 3);
+    } else if (expression === "surprised") {
+        line(-24, -326, -6, -328, ink, 3);
+        line(24, -326, 6, -328, ink, 3);
+    } else if (expression === "thinking") {
+        line(-24, -320, -6, -324, ink, 3);
+        line(24, -324, 6, -318, ink, 3);
+    } else if (expression === "excited") {
+        line(-24, -326, -6, -322, ink, 3);
+        line(24, -326, 6, -322, ink, 3);
     } else {
         line(-24, -320, -6, -322, ink, 3);
         line(24, -320, 6, -322, ink, 3);
@@ -1385,20 +1456,268 @@ function drawCharacterFace(character, design) {
     ctx.strokeStyle = "#6b4a3a";
     ctx.lineWidth = 2.5;
 
-    if (design.expression === "surprised") {
-        ctx.fillStyle = "#6b4a3a";
-        ctx.beginPath();
-        ctx.ellipse(0, -283, 5, 7, 0, 0, Math.PI * 2);
-        ctx.fill();
-    } else if (design.expression === "sad" || design.expression === "angry") {
+    if (talk > 0.08) {
+        const jaw = 3 + talk * 9;
+        ellipse(0, -283, 8, jaw, "#6b4a3a", "#4a3026", 1.5);
+        ellipse(0, -280, 4, jaw * 0.45, "#d98a86");
+    } else if (expression === "surprised") {
+        ellipse(0, -283, 5, 7, "#6b4a3a");
+    } else if (expression === "sad" || expression === "angry") {
         ctx.beginPath();
         ctx.arc(0, -276, 8, Math.PI + 0.2, -0.2);
+        ctx.stroke();
+    } else if (expression === "happy" || expression === "excited") {
+        ctx.beginPath();
+        ctx.arc(0, -290, 10, 0.15, Math.PI - 0.15);
+        ctx.stroke();
+        if (expression === "excited") ellipse(0, -283, 6, 4, "#d98a86");
+    } else if (expression === "thinking") {
+        ctx.beginPath();
+        ctx.moveTo(-7, -282);
+        ctx.lineTo(7, -286);
         ctx.stroke();
     } else {
         ctx.beginPath();
         ctx.arc(0, -286, 8, 0.2, Math.PI - 0.2);
         ctx.stroke();
     }
+
+    // Blush
+    if (expression === "happy" || expression === "excited") {
+        ellipse(-27, -292, 8, 5, "#e88d8d66");
+        ellipse(27, -292, 8, 5, "#e88d8d66");
+    }
+
+    // Sweat drop for tense expressions
+    if (expression === "sad" || expression === "angry") {
+        ellipse(35, -326, 4, 7, "#9ed8ffcc");
+    }
+}
+
+/* =========================================================
+   CUTOUT RIG - ARTICULATED PAPER LAYERS
+========================================================= */
+
+function drawCutoutLimb(x, y, upperAngle, lowerAngle, upperLength, lowerLength, width, upperColor, lowerColor, endColor, endRadius) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(upperAngle);
+
+    line(0, 0, 0, upperLength, upperColor, width);
+
+    ctx.translate(0, upperLength);
+    ctx.rotate(lowerAngle);
+
+    line(0, 0, 0, lowerLength, lowerColor, width);
+
+    ctx.translate(0, lowerLength);
+    ellipse(0, 0, endRadius, endRadius, endColor, "#20262e", 2);
+
+    ctx.restore();
+}
+
+function drawCharacterCutout(character, design, name) {
+    const phase = character.walk;
+    const swing = Math.sin(phase);
+    const ink = "#20262e";
+    const skin = design.skin;
+
+    ctx.save();
+    ctx.translate(character.x, character.y);
+
+    // Ground shadow
+    ellipse(0, 8, 52, 12, "#00000025");
+
+    const paper = draw => {
+        ctx.save();
+        ctx.shadowColor = "#00000026";
+        ctx.shadowBlur = 5;
+        ctx.shadowOffsetY = 3;
+        draw();
+        ctx.restore();
+    };
+
+    // BACK LEG
+    paper(() => drawCutoutLimb(
+        -14, -140, swing * 0.5, Math.max(0, -swing) * 0.7,
+        72, 66, 13, design.pants, design.pants, "#20262e", 8
+    ));
+
+    // BACK ARM
+    paper(() => drawCutoutLimb(
+        -28, -228, -swing * 0.7 + character.arm * 0.15, 0.15,
+        46, 40, 9, design.shirt, skin, skin, 7
+    ));
+
+    // TORSO (rotates around the hip)
+    ctx.save();
+    ctx.translate(0, -140);
+    ctx.rotate(Math.sin(phase * 2) * 0.03);
+    ctx.translate(0, 140);
+
+    paper(() => {
+        roundedRect(-32, -245, 64, 112, 26, design.shirt, ink, 3);
+
+        ctx.fillStyle = "#f4efe6";
+        ctx.beginPath();
+        ctx.moveTo(-12, -240);
+        ctx.lineTo(0, -212);
+        ctx.lineTo(12, -240);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#c94f4f";
+        ctx.beginPath();
+        ctx.moveTo(0, -216);
+        ctx.lineTo(-7, -198);
+        ctx.lineTo(0, -182);
+        ctx.lineTo(7, -198);
+        ctx.closePath();
+        ctx.fill();
+
+        if (design.role === "engineer") drawEngineerBelt();
+    });
+
+    ctx.restore();
+
+    // FRONT LEG
+    paper(() => drawCutoutLimb(
+        14, -140, -swing * 0.5, Math.max(0, swing) * 0.7,
+        72, 66, 13, design.pants, design.pants, "#20262e", 8
+    ));
+
+    // FRONT ARM
+    paper(() => drawCutoutLimb(
+        28, -228, swing * 0.7 - character.arm * 0.15, 0.15,
+        46, 40, 9, design.shirt, skin, skin, 7
+    ));
+
+    // HEAD (lags behind the body)
+    ctx.save();
+    ctx.translate(0, -262);
+    ctx.rotate(Math.sin(phase * 2 - 0.6) * 0.05);
+    ctx.translate(0, 262);
+
+    paper(() => {
+        roundedRect(-9, -262, 18, 24, 6, skin, ink, 2);
+        ellipse(0, -300, 46, 46, skin, ink, 3);
+        drawCharacterHair(design);
+        drawCharacterFace(character, design);
+    });
+
+    ctx.restore();
+
+    ctx.restore();
+}
+
+const sceneImageCache = new Map();
+
+function getSceneImage(src) {
+    if (!src) return null;
+
+    let entry = sceneImageCache.get(src);
+
+    if (!entry) {
+        const img = new Image();
+        entry = { img, loaded: false, failed: false };
+        sceneImageCache.set(src, entry);
+
+        img.onload = () => {
+            entry.loaded = true;
+            render();
+        };
+        img.onerror = () => {
+            entry.failed = true;
+        };
+        img.src = src;
+    }
+
+    return entry.loaded ? entry.img : null;
+}
+
+function drawImportedImage(scene, progress) {
+    const img = getSceneImage(scene.imageSrc);
+
+    if (!img) {
+        drawBackground();
+        return;
+    }
+
+    const motion = scene.imageMotion || "kenburns";
+    const t = clamp(progress, 0, 1);
+    const depth = clamp(Number(scene.depth) || 0, 0, 1);
+
+    let zoom = 1.08;
+    let panX = 0;
+    let panY = 0;
+
+    if (motion === "kenburns") {
+        zoom = 1.06 + 0.14 * t;
+        panX = (t - 0.5) * 60;
+        panY = (t - 0.5) * -34;
+    } else if (motion === "pulse") {
+        zoom = 1.1 + 0.06 * Math.sin(t * Math.PI * 2);
+    } else if (motion === "drift") {
+        zoom = 1.12;
+        panX = Math.sin(t * Math.PI * 2) * 34;
+        panY = Math.cos(t * Math.PI * 2) * 20;
+    } else if (motion === "parallax") {
+        zoom = 1.12;
+        panX = (t - 0.5) * 40;
+    }
+
+    const scale = Math.max(WIDTH / img.width, HEIGHT / img.height) * zoom;
+    const drawW = img.width * scale;
+    const drawH = img.height * scale;
+    const x = (WIDTH - drawW) / 2 + panX;
+    const y = (HEIGHT - drawH) / 2 + panY;
+
+    if (motion === "parallax" || depth > 0.15) {
+        const bands = 8;
+        for (let i = 0; i < bands; i++) {
+            const sy = (img.height * i) / bands;
+            const sh = img.height / bands;
+            const bandDepth = i / bands;
+            const offset = Math.sin(t * Math.PI + i * 0.45) * bandDepth * 10 * depth;
+
+            ctx.drawImage(
+                img,
+                0, sy, img.width, sh + 0.5,
+                x + offset, y + (drawH * i) / bands, drawW, drawH / bands + 1
+            );
+        }
+    } else {
+        ctx.drawImage(img, x, y, drawW, drawH);
+    }
+
+    // Generated motion: drifting dust
+    for (let i = 0; i < 14; i++) {
+        const seed = ((i * 67) % 97) / 97;
+        const dustX = ((i * 149 + state.time * 16 * (0.4 + seed)) % (WIDTH + 60)) - 30;
+        const dustY = 200 + ((seed * 900 + state.time * 10) % 900);
+
+        ctx.fillStyle = "rgba(255, 246, 210, " + (0.12 + 0.2 * Math.abs(Math.sin(state.time + i))) + ")";
+        ctx.beginPath();
+        ctx.arc(dustX, dustY, 1.4 + (i % 3), 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    // Generated motion: soft light rays
+    ctx.save();
+    ctx.globalAlpha = 0.06 + 0.03 * Math.sin(state.time * 0.6);
+    ctx.fillStyle = "#ffe9b0";
+
+    for (let i = 0; i < 4; i++) {
+        ctx.beginPath();
+        ctx.moveTo(180 + i * 90, 0);
+        ctx.lineTo(230 + i * 90, 0);
+        ctx.lineTo(420 + i * 110, HEIGHT);
+        ctx.lineTo(300 + i * 110, HEIGHT);
+        ctx.closePath();
+        ctx.fill();
+    }
+
+    ctx.restore();
 }
 
 /* =========================================================
@@ -1449,33 +1768,106 @@ function drawSpeechBubble(message, x, y, alpha = 1, scale = 1) {
    CAPTION
 ========================================================= */
 
-function drawCaption(message, progress = 1) {
-    ctx.save();
+function easeOutBack(t) {
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+}
 
-    roundedRect(45, 985, 630, 85, 18, "#172538dd");
+function estimateNarrationSeconds(message) {
+    const words = message.trim().split(/\s+/).filter(Boolean).length;
+    return clamp(words / (2.4 * (voiceState.rate || 1)), 0.8, 30);
+}
 
+function drawCaption(message, progress = 1, style = "reveal") {
     const words = message.split(/\s+/).filter(Boolean);
 
-    if (!words.length) {
+    if (!words.length) return;
+
+    ctx.save();
+
+    roundedRect(45, 965, 630, 110, 18, "#172538dd");
+
+    let fontSize = 31;
+    ctx.font = `bold ${fontSize}px Arial`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+
+    while (ctx.measureText(words.join(" ")).width > 590 && fontSize > 15) {
+        fontSize -= 1;
+        ctx.font = `bold ${fontSize}px Arial`;
+    }
+
+    const baseY = 1022;
+    const spaceWidth = ctx.measureText(" ").width;
+    const wordWidths = words.map(word => ctx.measureText(word).width);
+    const totalWidth = wordWidths.reduce((sum, width) => sum + width, 0) + spaceWidth * (words.length - 1);
+
+    if (style === "typewriter") {
+        const reveal = clamp(progress / 0.55, 0, 1);
+        const chars = Math.floor(reveal * message.length);
+        const partial = message.slice(0, chars);
+        const caret = Math.floor(state.time * 3) % 2 === 0 ? "▌" : "";
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(partial + caret, WIDTH / 2 - ctx.measureText(words.join(" ")).width / 2, baseY);
+
         ctx.restore();
         return;
     }
 
-    const reveal = clamp(progress / 0.45, 0, 1);
-    const shown = Math.max(1, Math.ceil(reveal * words.length));
-    const visible = words.slice(0, shown);
+    const current = getSceneAtTime(state.time);
+    const sceneDuration = Math.max(0.5, current.end - current.start);
+    const narration = estimateNarrationSeconds(message);
+    const span = clamp(narration / sceneDuration, 0.25, 0.95);
+    const step = span / words.length;
 
-    ctx.font = "bold 31px Arial";
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
+    let cursorX = WIDTH / 2 - totalWidth / 2;
 
-    let cursorX = WIDTH / 2 - ctx.measureText(visible.join(" ")).width / 2;
+    words.forEach((word, index) => {
+        const local = clamp((progress - index * step) / step, 0, 1);
+        const shown = local > 0;
+        const active = local > 0 && local < 1;
 
-    visible.forEach((word, index) => {
-        const isCurrent = index === visible.length - 1 && shown < words.length;
-        ctx.fillStyle = isCurrent ? "#ffd95a" : "#ffffff";
-        ctx.fillText(word, cursorX, 1027);
-        cursorX += ctx.measureText(word + " ").width;
+        if (!shown) {
+            cursorX += wordWidths[index] + spaceWidth;
+            return;
+        }
+
+        const centerX = cursorX + wordWidths[index] / 2;
+
+        ctx.save();
+
+        if (style === "pop") {
+            const scale = 0.5 + 0.5 * easeOutBack(clamp(local / 0.6, 0, 1));
+            ctx.translate(centerX, baseY);
+            ctx.scale(scale, scale);
+            ctx.translate(-centerX, -baseY);
+        } else if (style === "bounce") {
+            ctx.translate(0, -Math.sin(clamp(local / 0.7, 0, 1) * Math.PI) * 14);
+        } else if (style === "wave") {
+            ctx.translate(0, Math.sin(state.time * 6 + index) * 4);
+            ctx.translate(centerX, baseY);
+            ctx.rotate(Math.sin(state.time * 4 + index) * 0.06);
+            ctx.translate(-centerX, -baseY);
+        }
+
+        if (style === "highlight") {
+            ctx.fillStyle = active ? "#ffd95a" : "#ffffffaa";
+        } else {
+            ctx.fillStyle = active ? "#ffd95a" : "#ffffff";
+        }
+
+        ctx.fillText(word, cursorX, baseY);
+
+        if (style === "highlight" && active) {
+            ctx.fillStyle = "#ffd95a";
+            ctx.fillRect(cursorX, baseY + fontSize * 0.62, wordWidths[index], 3);
+        }
+
+        ctx.restore();
+
+        cursorX += wordWidths[index] + spaceWidth;
     });
 
     ctx.restore();
@@ -1613,6 +2005,120 @@ function drawSafeZones() {
     ctx.restore();
 }
 
+/* =========================================================
+   2.5D DEPTH + SCENE TRANSITIONS
+========================================================= */
+
+let lastRenderedSceneIndex = -1;
+let transitionSnapshot = null;
+let transitionSceneIndex = -1;
+
+function applyDepth(depth, draw, overscan = 0) {
+    const scene = getSceneAtTime(state.time).scene;
+    const strength = clamp(Number(scene.depth ?? SCENE_TECHNIQUE_DEFAULTS.depth), 0, 1);
+    const effective = 1 + (depth - 1) * strength;
+
+    const zoom = 1 + (state.cameraZoom - 1) * effective;
+    const offsetX = state.cameraX * effective;
+    const scale = zoom * (1 + overscan);
+
+    ctx.save();
+    ctx.translate(WIDTH / 2 + offsetX, HEIGHT / 2);
+    ctx.scale(scale, scale);
+    ctx.translate(-WIDTH / 2, -HEIGHT / 2);
+    draw(effective);
+    ctx.restore();
+}
+
+function captureTransitionFrame(index) {
+    if (!(state.playing || state.exporting)) return;
+    if (lastRenderedSceneIndex < 0 || index !== lastRenderedSceneIndex + 1) return;
+    if (!transitionSnapshot) {
+        transitionSnapshot = document.createElement("canvas");
+        transitionSnapshot.width = canvas.width;
+        transitionSnapshot.height = canvas.height;
+    }
+    const snapshotCtx = transitionSnapshot.getContext("2d");
+    snapshotCtx.clearRect(0, 0, canvas.width, canvas.height);
+    snapshotCtx.drawImage(canvas, 0, 0);
+    transitionSceneIndex = index;
+}
+
+function drawTransition(current) {
+    if (!transitionSnapshot || transitionSceneIndex !== current.index) return;
+
+    const scene = current.scene;
+    const duration = 0.55;
+    const t = clamp((state.time - current.start) / duration, 0, 1);
+
+    if (t >= 1 || scene.transition === "cut") {
+        transitionSnapshot = null;
+        return;
+    }
+
+    const eased = easeInOut(t);
+    const snapshot = transitionSnapshot;
+
+    ctx.save();
+
+    if (scene.transition === "fade") {
+        ctx.globalAlpha = 1 - eased;
+        ctx.drawImage(snapshot, 0, 0, WIDTH, HEIGHT);
+    } else if (scene.transition === "flash") {
+        ctx.globalAlpha = 1 - eased;
+        ctx.drawImage(snapshot, 0, 0, WIDTH, HEIGHT);
+        ctx.globalAlpha = (1 - t) * 0.85;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    } else if (scene.transition === "slide") {
+        ctx.globalAlpha = 1 - eased;
+        ctx.drawImage(snapshot, -WIDTH * eased, 0, WIDTH, HEIGHT);
+    } else if (scene.transition === "zoom") {
+        ctx.globalAlpha = 1 - eased;
+        ctx.translate(WIDTH / 2, HEIGHT / 2);
+        ctx.scale(1 + eased * 0.45, 1 + eased * 0.45);
+        ctx.drawImage(snapshot, -WIDTH / 2, -HEIGHT / 2, WIDTH, HEIGHT);
+    } else if (scene.transition === "whip") {
+        ctx.globalAlpha = 1 - eased;
+        ctx.translate((1 - eased) * WIDTH * 0.7, 0);
+        ctx.drawImage(snapshot, 0, 0, WIDTH, HEIGHT);
+        ctx.globalAlpha = (1 - t) * 0.25;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    }
+
+    ctx.restore();
+}
+
+function drawForegroundLayer() {
+    const sway = Math.sin(state.time * 1.2) * 8;
+
+    // Foreground grass silhouettes
+    ctx.fillStyle = "#0a1a12cc";
+    for (let i = 0; i < 14; i++) {
+        const x = i * 58 + sway * (i % 2 ? 1 : -1);
+        const h = 90 + (i % 4) * 34;
+        ctx.beginPath();
+        ctx.moveTo(x - 16, HEIGHT);
+        ctx.quadraticCurveTo(x - 4, HEIGHT - h * 0.6, x + 6, HEIGHT - h);
+        ctx.quadraticCurveTo(x + 2, HEIGHT - h * 0.5, x + 18, HEIGHT);
+        ctx.closePath();
+        ctx.fill();
+    }
+
+    // Floating dust motes
+    for (let i = 0; i < 16; i++) {
+        const seed = ((i * 73) % 101) / 101;
+        const x = ((i * 131 + state.time * 24 * (0.4 + seed)) % (WIDTH + 80)) - 40;
+        const y = 260 + ((seed * 900 + state.time * 12) % 900);
+        const glow = 0.15 + 0.3 * Math.abs(Math.sin(state.time * 1.4 + i));
+        ctx.fillStyle = "rgba(255, 246, 200, " + glow + ")";
+        ctx.beginPath();
+        ctx.arc(x, y, 1.5 + (i % 3), 0, Math.PI * 2);
+        ctx.fill();
+    }
+}
+
 function drawVignette() {
     const gradient = ctx.createRadialGradient(
         WIDTH / 2, HEIGHT / 2, HEIGHT * 0.35,
@@ -1625,31 +2131,26 @@ function drawVignette() {
 }
 
 function render() {
+    const current = getSceneAtTime(state.time);
+
+    captureTransitionFrame(current.index);
+
     ctx.clearRect(0, 0, WIDTH, HEIGHT);
 
     updateCamera();
 
-    ctx.save();
-
-    const zoom = state.cameraZoom;
-
-    ctx.translate(
-        WIDTH / 2 + state.cameraX,
-        HEIGHT / 2
-    );
-
-    ctx.scale(zoom, zoom);
-
-    ctx.translate(-WIDTH / 2, -HEIGHT / 2);
-
     drawStory();
 
-    ctx.restore();
+    drawOverlays(current.scene, sceneProgress(current.start, current.end));
+
+    drawTransition(current);
 
     drawVignette();
     drawSafeZones();
 
     updateInterface();
+
+    lastRenderedSceneIndex = current.index;
 }
 
 /* =========================================================
@@ -1704,6 +2205,8 @@ function play() {
 function pause() {
     state.playing = false;
     state.lastFrame = 0;
+
+    transitionSnapshot = null;
 
     stopSpeaking();
     stopAmbient();
@@ -1864,6 +2367,55 @@ timelineInput.addEventListener("input", event => {
 
 const SCENE_STORAGE_KEY = "VECTOR_ENGINE_SCENES_V2";
 
+/* =========================================================
+   TECHNIQUE SYSTEM - SHARED OPTIONS
+   Combines 2D character animation, 2.5D depth, motion
+   graphics, cutout rigging, image-to-video and kinetic type.
+========================================================= */
+
+const EXPRESSIONS = ["neutral", "happy", "sad", "angry", "surprised", "thinking", "excited"];
+const KINETIC_STYLES = ["reveal", "pop", "typewriter", "highlight", "bounce", "wave"];
+const TRANSITIONS = ["cut", "fade", "flash", "slide", "zoom", "whip"];
+const IMAGE_MOTIONS = ["kenburns", "parallax", "drift", "pulse"];
+const MOTION_ACCENTS = ["none", "orbit", "grid", "rays", "bars"];
+
+const SCENE_TECHNIQUE_DEFAULTS = {
+    expressionA: "happy",
+    expressionB: "surprised",
+    technique2d: true,
+    cutout: true,
+    depth: 0.65,
+    transition: "fade",
+    kineticStyle: "pop",
+    imageSrc: "",
+    imageMotion: "kenburns",
+    motionAccent: "none"
+};
+
+function normalizeScene(scene, index) {
+    return {
+        ...SCENE_TECHNIQUE_DEFAULTS,
+        ...scene,
+        id: scene.id || "scene-" + index,
+        duration: clamp(Number(scene.duration) || 5, 1, 120),
+        charAX: clamp(Number(scene.charAX) || 245, 50, 670),
+        charBX: clamp(Number(scene.charBX) || 485, 50, 670),
+        cameraZoom: clamp(Number(scene.cameraZoom) || 1, 1, 1.6),
+        cameraMotion: typeof scene.cameraMotion === "string" ? scene.cameraMotion : "auto",
+        voiceover: typeof scene.voiceover === "string" ? scene.voiceover : "",
+        depth: clamp(Number(scene.depth ?? SCENE_TECHNIQUE_DEFAULTS.depth), 0, 1),
+        technique2d: scene.technique2d !== false,
+        cutout: scene.cutout !== false,
+        expressionA: EXPRESSIONS.includes(scene.expressionA) ? scene.expressionA : SCENE_TECHNIQUE_DEFAULTS.expressionA,
+        expressionB: EXPRESSIONS.includes(scene.expressionB) ? scene.expressionB : SCENE_TECHNIQUE_DEFAULTS.expressionB,
+        transition: TRANSITIONS.includes(scene.transition) ? scene.transition : SCENE_TECHNIQUE_DEFAULTS.transition,
+        kineticStyle: KINETIC_STYLES.includes(scene.kineticStyle) ? scene.kineticStyle : SCENE_TECHNIQUE_DEFAULTS.kineticStyle,
+        imageSrc: typeof scene.imageSrc === "string" ? scene.imageSrc : "",
+        imageMotion: IMAGE_MOTIONS.includes(scene.imageMotion) ? scene.imageMotion : SCENE_TECHNIQUE_DEFAULTS.imageMotion,
+        motionAccent: MOTION_ACCENTS.includes(scene.motionAccent) ? scene.motionAccent : SCENE_TECHNIQUE_DEFAULTS.motionAccent
+    };
+}
+
 const DEFAULT_SCENES = [
     {
         id: "scene-1",
@@ -1951,25 +2503,15 @@ function loadScenes() {
     try {
         const saved = JSON.parse(localStorage.getItem(SCENE_STORAGE_KEY));
         if (Array.isArray(saved) && saved.length > 0) {
-            return saved.map((scene, index) => ({
+            return saved.map((scene, index) => normalizeScene({
                 ...DEFAULT_SCENES[index % DEFAULT_SCENES.length],
-                ...scene,
-                id: scene.id || "scene-" + index,
-                duration: clamp(Number(scene.duration) || 5, 1, 120),
-                charAX: clamp(Number(scene.charAX) || 245, 50, 670),
-                charBX: clamp(Number(scene.charBX) || 485, 50, 670),
-                cameraZoom: clamp(Number(scene.cameraZoom) || 1, 1, 1.6),
-                cameraMotion: typeof scene.cameraMotion === "string" ? scene.cameraMotion : "auto",
-                voiceover: typeof scene.voiceover === "string" ? scene.voiceover : ""
-            }));
+                ...scene
+            }, index));
         }
     } catch (error) {
         console.warn("Could not load saved scenes:", error);
     }
-    return DEFAULT_SCENES.map(scene => ({
-        ...scene,
-        cameraZoom: clamp(Number(scene.cameraZoom) || 1, 1, 1.6)
-    }));
+    return DEFAULT_SCENES.map((scene, index) => normalizeScene(scene, index));
 }
 
 let scenes = loadScenes();
@@ -1990,6 +2532,19 @@ const sceneEditorElements = {
     cameraZoom: document.getElementById("sceneCameraInput"),
     cameraMotion: document.getElementById("sceneCameraMotionInput"),
     voiceover: document.getElementById("sceneVoiceoverInput"),
+    expressionA: document.getElementById("sceneExpressionAInput"),
+    expressionB: document.getElementById("sceneExpressionBInput"),
+    technique2d: document.getElementById("sceneTechnique2dInput"),
+    cutout: document.getElementById("sceneCutoutInput"),
+    depth: document.getElementById("sceneDepthInput"),
+    depthValue: document.getElementById("sceneDepthValue"),
+    transition: document.getElementById("sceneTransitionInput"),
+    kineticStyle: document.getElementById("sceneKineticInput"),
+    motionAccent: document.getElementById("sceneAccentInput"),
+    image: document.getElementById("sceneImageInput"),
+    imageMotion: document.getElementById("sceneImageMotionInput"),
+    clearImage: document.getElementById("clearSceneImageBtn"),
+    imageStatus: document.getElementById("sceneImageStatus"),
     status: document.getElementById("sceneEditorStatus"),
     total: document.getElementById("totalDurationDisplay"),
     add: document.getElementById("addSceneBtn"),
@@ -2035,6 +2590,7 @@ function renderTimeline() {
     const characterTrack = document.getElementById("timelineCharacterTrack");
     const propTrack = document.getElementById("timelinePropTrack");
     const dialogueTrack = document.getElementById("timelineDialogueTrack");
+    const techniqueTrack = document.getElementById("timelineTechniqueTrack");
     const ruler = document.getElementById("timelineRuler");
     if (!sceneTrack || !ruler) return;
 
@@ -2055,7 +2611,7 @@ function renderTimeline() {
         ruler.appendChild(mark);
     }
 
-    [sceneTrack, backgroundTrack, characterTrack, propTrack, dialogueTrack].forEach(track => {
+    [sceneTrack, backgroundTrack, characterTrack, propTrack, dialogueTrack, techniqueTrack].forEach(track => {
         track.innerHTML = "";
     });
 
@@ -2077,6 +2633,15 @@ function renderTimeline() {
         makeClip(characterTrack, "clip-character", (scene.showA ? "A" : "") + (scene.showB ? " + B" : "") || "Hidden");
         makeClip(propTrack, "clip-prop", scene.prop === "none" ? "No prop" : scene.prop + " prop");
         makeClip(dialogueTrack, "clip-dialogue", scene.dialogue ? "Dialogue" : (scene.caption ? "Caption" : "—"));
+
+        const techniqueLabel = [
+            Number(scene.depth) > 0.05 ? "2.5D" : "2D",
+            scene.cutout ? "cutout" : "flat",
+            scene.imageSrc ? "image" : null,
+            scene.kineticStyle
+        ].filter(Boolean).join(" · ");
+
+        makeClip(techniqueTrack, "clip-technique", techniqueLabel);
     });
 
     const count = document.getElementById("timelineSceneCount");
@@ -2177,6 +2742,20 @@ function syncSceneEditor() {
     sceneEditorElements.cameraMotion.value = scene.cameraMotion || "auto";
     sceneEditorElements.voiceover.value = scene.voiceover || "";
 
+    sceneEditorElements.expressionA.value = scene.expressionA || "happy";
+    sceneEditorElements.expressionB.value = scene.expressionB || "surprised";
+    sceneEditorElements.technique2d.checked = scene.technique2d !== false;
+    sceneEditorElements.cutout.checked = scene.cutout !== false;
+    sceneEditorElements.depth.value = scene.depth ?? 0.65;
+    sceneEditorElements.depthValue.textContent = Number(scene.depth ?? 0.65).toFixed(2);
+    sceneEditorElements.transition.value = scene.transition || "fade";
+    sceneEditorElements.kineticStyle.value = scene.kineticStyle || "pop";
+    sceneEditorElements.motionAccent.value = scene.motionAccent || "none";
+    sceneEditorElements.imageMotion.value = scene.imageMotion || "kenburns";
+    sceneEditorElements.imageStatus.textContent = scene.imageSrc
+        ? "Image loaded for this scene."
+        : "No imported image.";
+
     sceneEditorElements.remove.disabled = scenes.length <= 1;
     sceneEditorElements.up.disabled = selectedSceneIndex === 0;
     sceneEditorElements.down.disabled = selectedSceneIndex === scenes.length - 1;
@@ -2203,6 +2782,10 @@ function updateSelectedScene(field, value) {
         sceneEditorElements.cameraZoom.value = value;
     }
 
+    if (field === "depth") {
+        value = clamp(Number(value) || 0, 0, 1);
+    }
+
     scene[field] = value;
 
     recalculateDuration();
@@ -2210,6 +2793,51 @@ function updateSelectedScene(field, value) {
     renderSceneList();
     sceneEditorElements.status.textContent = "Updated: " + scene.title;
     render();
+}
+
+function importSceneImage(file) {
+    if (!file.type.startsWith("image/")) {
+        sceneEditorElements.imageStatus.textContent = "Please choose an image file.";
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+        const img = new Image();
+
+        img.onload = () => {
+            const max = 720;
+            const scale = Math.min(1, max / Math.max(img.width, img.height));
+            const offscreen = document.createElement("canvas");
+
+            offscreen.width = Math.max(1, Math.round(img.width * scale));
+            offscreen.height = Math.max(1, Math.round(img.height * scale));
+            offscreen.getContext("2d").drawImage(img, 0, 0, offscreen.width, offscreen.height);
+
+            const dataUrl = offscreen.toDataURL("image/jpeg", 0.82);
+            const scene = scenes[selectedSceneIndex];
+
+            if (!scene) return;
+
+            scene.imageSrc = dataUrl;
+            sceneImageCache.delete(dataUrl);
+
+            const saved = saveScenes();
+
+            syncSceneEditor();
+
+            sceneEditorElements.imageStatus.textContent = saved
+                ? "Image imported and saved."
+                : "Image imported for this session (browser storage is full).";
+
+            render();
+        };
+
+        img.src = reader.result;
+    };
+
+    reader.readAsDataURL(file);
 }
 
 sceneEditorElements.title.addEventListener("input", event => updateSelectedScene("title", event.target.value));
@@ -2226,9 +2854,38 @@ sceneEditorElements.cameraZoom.addEventListener("change", event => updateSelecte
 sceneEditorElements.cameraMotion.addEventListener("change", event => updateSelectedScene("cameraMotion", event.target.value));
 sceneEditorElements.voiceover.addEventListener("input", event => updateSelectedScene("voiceover", event.target.value));
 
+sceneEditorElements.expressionA.addEventListener("change", event => updateSelectedScene("expressionA", event.target.value));
+sceneEditorElements.expressionB.addEventListener("change", event => updateSelectedScene("expressionB", event.target.value));
+sceneEditorElements.technique2d.addEventListener("change", event => updateSelectedScene("technique2d", event.target.checked));
+sceneEditorElements.cutout.addEventListener("change", event => updateSelectedScene("cutout", event.target.checked));
+sceneEditorElements.depth.addEventListener("input", event => {
+    sceneEditorElements.depthValue.textContent = Number(event.target.value).toFixed(2);
+    updateSelectedScene("depth", event.target.value);
+});
+sceneEditorElements.transition.addEventListener("change", event => updateSelectedScene("transition", event.target.value));
+sceneEditorElements.kineticStyle.addEventListener("change", event => updateSelectedScene("kineticStyle", event.target.value));
+sceneEditorElements.motionAccent.addEventListener("change", event => updateSelectedScene("motionAccent", event.target.value));
+sceneEditorElements.imageMotion.addEventListener("change", event => updateSelectedScene("imageMotion", event.target.value));
+
+sceneEditorElements.image.addEventListener("change", event => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    importSceneImage(file);
+    event.target.value = "";
+});
+
+sceneEditorElements.clearImage.addEventListener("click", () => {
+    const scene = scenes[selectedSceneIndex];
+    if (!scene) return;
+    scene.imageSrc = "";
+    saveScenes();
+    syncSceneEditor();
+    render();
+});
+
 sceneEditorElements.add.addEventListener("click", () => {
     const source = scenes[selectedSceneIndex] || DEFAULT_SCENES[0];
-    const newScene = {
+    const newScene = normalizeScene({
         ...source,
         id: "scene-" + Date.now() + "-" + Math.random().toString(16).slice(2),
         title: "New Scene",
@@ -2236,8 +2893,9 @@ sceneEditorElements.add.addEventListener("click", () => {
         dialogue: "",
         caption: "",
         environment: "current",
-        prop: "none"
-    };
+        prop: "none",
+        imageSrc: ""
+    }, scenes.length);
 
     scenes.splice(selectedSceneIndex + 1, 0, newScene);
     selectedSceneIndex++;
@@ -2284,7 +2942,7 @@ sceneEditorElements.down.addEventListener("click", () => {
 sceneEditorElements.resetStory.addEventListener("click", () => {
     if (!confirm("Reset the story to its default scenes? Saved scene edits will be lost.")) return;
 
-    scenes = DEFAULT_SCENES.map(scene => ({ ...scene }));
+    scenes = DEFAULT_SCENES.map((scene, index) => normalizeScene(scene, index));
     selectedSceneIndex = 0;
     recalculateDuration();
     saveScenes();
@@ -2402,6 +3060,18 @@ function drawConfetti(progress) {
     }
 }
 
+function computeTalk(scene, progress, seed) {
+    const hasVoice = Boolean(
+        (scene.voiceover && scene.voiceover.trim()) ||
+        (scene.dialogue && scene.dialogue.trim())
+    );
+
+    if (!hasVoice || progress < 0.05 || progress > 0.92) return 0;
+
+    const cadence = 16 + seed * 3;
+    return clamp(0.5 + 0.5 * Math.sin(state.time * cadence + seed * 2.1), 0, 1);
+}
+
 function drawStory() {
     updateCharacters();
 
@@ -2426,20 +3096,136 @@ function drawStory() {
         environment.preset = scene.environment;
     }
 
-    drawBackground();
+    // 2.5D far layer: background or imported illustration
+    applyDepth(0.32, () => {
+        if (scene.imageSrc) drawImportedImage(scene, progress);
+        else drawBackground();
+    }, 0.08);
+
     environment.preset = originalPreset;
 
-    const characterA = { ...state.characterA, x: scene.charAX, y: 880 };
-    const characterB = { ...state.characterB, x: scene.charBX, y: 880 };
+    const designA = getCastDesign("a");
+    const designB = getCastDesign("b");
 
-    if (scene.showA) drawCharacter(characterA, getCastDesign("a"), "MAYA");
-    if (scene.showB) drawCharacter(characterB, getCastDesign("b"), "LUNA");
+    const characterA = {
+        ...state.characterA,
+        x: scene.charAX,
+        y: 880,
+        expression: scene.technique2d ? scene.expressionA : designA.expression,
+        talk: computeTalk(scene, progress, 0)
+    };
 
-    drawSceneProp(scene.prop);
+    const characterB = {
+        ...state.characterB,
+        x: scene.charBX,
+        y: 880,
+        expression: scene.technique2d ? scene.expressionB : designB.expression,
+        talk: computeTalk(scene, progress, 1)
+    };
+
+    // 2.5D mid layer: actors
+    applyDepth(0.92, () => {
+        const actor = (character, design, name) =>
+            scene.cutout
+                ? drawCharacterCutout(character, design, name)
+                : drawCharacter(character, design, name);
+
+        if (scene.showA) actor(characterA, designA, "ENGINEER");
+        if (scene.showB) actor(characterB, designB, "LUNA");
+    });
+
+    // 2.5D prop layer
+    applyDepth(0.62, () => drawSceneProp(scene.prop));
 
     if (scene.prop === "red" || (scene.prop === "star" && current.index === scenes.length - 1)) {
-        drawConfetti(progress);
+        applyDepth(0.7, () => drawConfetti(progress));
     }
+
+    // 2.5D near layer
+    if (Number(scene.depth) > 0.05) {
+        applyDepth(1.28, drawForegroundLayer, 0.02);
+    }
+
+    sceneInfo.textContent =
+        "Scene " + (current.index + 1) + " of " + scenes.length + " — " + scene.title +
+        " (" + scene.duration + " seconds)";
+}
+
+function drawSceneTitle(scene, progress) {
+    const enter = easeInOut(clamp(progress / 0.12, 0, 1));
+    const exit = 1 - easeInOut(clamp((progress - 0.85) / 0.15, 0, 1));
+    const alpha = Math.min(enter, exit);
+
+    if (alpha <= 0.01) return;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate((1 - enter) * -40, 0);
+    roundedRect(55, 90, 610, 75, 18, "#172538cc");
+    text(scene.title.toUpperCase(), 360, 137, 30, "#ffffff");
+    ctx.restore();
+}
+
+function drawMotionAccent(accent, progress) {
+    if (!accent || accent === "none") return;
+
+    ctx.save();
+    ctx.globalAlpha = 0.18;
+    ctx.strokeStyle = "#ffffff";
+    ctx.fillStyle = "#ffffff";
+
+    if (accent === "orbit") {
+        for (let i = 0; i < 3; i++) {
+            const radius = 140 + i * 90 + Math.sin(state.time * 0.8 + i) * 12;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(360, 700, radius, state.time * 0.35 + i, state.time * 0.35 + i + Math.PI * 1.1);
+            ctx.stroke();
+        }
+    } else if (accent === "grid") {
+        ctx.lineWidth = 1.5;
+        const drift = (state.time * 30) % 60;
+        for (let i = -2; i < 10; i++) {
+            const y = 700 + i * 60 + drift;
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(WIDTH, y);
+            ctx.stroke();
+        }
+        for (let i = 0; i <= 12; i++) {
+            const x = i * 60;
+            ctx.beginPath();
+            ctx.moveTo(x, 640);
+            ctx.lineTo(x, HEIGHT);
+            ctx.stroke();
+        }
+    } else if (accent === "rays") {
+        ctx.translate(360, 700);
+        for (let i = 0; i < 14; i++) {
+            ctx.rotate((Math.PI * 2) / 14 + state.time * 0.02);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(-40, 800);
+            ctx.lineTo(40, 800);
+            ctx.closePath();
+            ctx.fill();
+        }
+    } else if (accent === "bars") {
+        for (let i = 0; i < 6; i++) {
+            const x = ((i * 160 + state.time * 60) % (WIDTH + 220)) - 110;
+            ctx.save();
+            ctx.translate(x, 0);
+            ctx.rotate(0.18);
+            ctx.fillRect(0, 0, 46, HEIGHT * 1.2);
+            ctx.restore();
+        }
+    }
+
+    ctx.restore();
+}
+
+function drawOverlays(scene, progress) {
+    drawMotionAccent(scene.motionAccent, progress);
 
     if (scene.dialogue && scene.dialogue.trim()) {
         const speakerX = scene.showB ? scene.charBX : scene.charAX;
@@ -2448,15 +3234,10 @@ function drawStory() {
     }
 
     if (scene.caption && scene.caption.trim()) {
-        drawCaption(scene.caption, progress);
+        drawCaption(scene.caption, progress, scene.kineticStyle);
     }
 
-    roundedRect(55, 90, 610, 75, 18, "#172538cc");
-    text(scene.title.toUpperCase(), 360, 137, 30, "#ffffff");
-
-    sceneInfo.textContent =
-        "Scene " + (current.index + 1) + " of " + scenes.length + " — " + scene.title +
-        " (" + scene.duration + " seconds)";
+    drawSceneTitle(scene, progress);
 }
 
 function updateInterface() {

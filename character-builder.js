@@ -25,7 +25,8 @@ const DEFAULT_CHARACTER = {
 
     expression: "happy",
     bodyType: "average",
-    pose: "standing"
+    pose: "standing",
+    role: "none"
 };
 
 let character = { ...DEFAULT_CHARACTER };
@@ -45,6 +46,7 @@ const elements = {
     shirt: document.getElementById("shirtColor"),
     pants: document.getElementById("pantsColor"),
     eyes: document.getElementById("eyeColor"),
+    role: document.getElementById("roleStyle"),
     bodyType: document.getElementById("bodyType"),
     animationPlay: document.getElementById("animationPlayButton"),
     animationStop: document.getElementById("animationStopButton"),
@@ -124,6 +126,22 @@ function svgElement(content) {
 
 function drawHair() {
     const color = character.hairColor;
+
+    if (character.role === "engineer") {
+        return `
+            <path
+                d="M112 150 Q112 70 200 66 Q288 70 288 150 Z"
+                fill="#f5c542"
+                stroke="#c9942a"
+                stroke-width="4"
+            />
+            <rect x="100" y="142" width="200" height="22" rx="11" fill="#e0a92e"/>
+            <rect x="192" y="62" width="16" height="46" rx="8" fill="#f7d46a"/>
+            <circle cx="168" cy="146" r="20" fill="#bfe9ff" stroke="#3a3f47" stroke-width="5"/>
+            <circle cx="232" cy="146" r="20" fill="#bfe9ff" stroke="#3a3f47" stroke-width="5"/>
+            <line x1="188" y1="146" x2="212" y2="146" stroke="#3a3f47" stroke-width="5"/>
+        `;
+    }
 
     switch (character.hairStyle) {
 
@@ -253,6 +271,27 @@ function drawEyes() {
                 <circle cx="235" cy="220" r="6" fill="${color}"/>
             `;
 
+        case "neutral":
+            return `
+                <circle cx="165" cy="220" r="9" fill="${color}"/>
+                <circle cx="235" cy="220" r="9" fill="${color}"/>
+            `;
+
+        case "thinking":
+            return `
+                <circle cx="170" cy="212" r="8" fill="${color}"/>
+                <circle cx="240" cy="212" r="8" fill="${color}"/>
+                <path d="M150 196 L182 190" stroke="${color}" stroke-width="6" stroke-linecap="round"/>
+            `;
+
+        case "excited":
+            return `
+                <circle cx="165" cy="220" r="13" fill="white"/>
+                <circle cx="235" cy="220" r="13" fill="white"/>
+                <circle cx="165" cy="220" r="7" fill="${color}"/>
+                <circle cx="235" cy="220" r="7" fill="${color}"/>
+            `;
+
         default:
             return "";
     }
@@ -303,6 +342,39 @@ function drawMouth() {
                     rx="13"
                     ry="19"
                     fill="#8b3434"
+                />
+            `;
+
+        case "neutral":
+            return `
+                <path
+                    d="M175 275 Q200 285 225 275"
+                    fill="none"
+                    stroke="#8b3434"
+                    stroke-width="5"
+                    stroke-linecap="round"
+                />
+            `;
+
+        case "thinking":
+            return `
+                <path
+                    d="M175 280 Q200 272 222 280"
+                    fill="none"
+                    stroke="#8b3434"
+                    stroke-width="5"
+                    stroke-linecap="round"
+                />
+            `;
+
+        case "excited":
+            return `
+                <path
+                    d="M165 262 Q200 310 235 262"
+                    fill="#8b3434"
+                    stroke="#6c2525"
+                    stroke-width="4"
+                    stroke-linecap="round"
                 />
             `;
 
@@ -606,6 +678,7 @@ function updateForm() {
     elements.shirt.value = character.shirtColor;
     elements.pants.value = character.pantsColor;
     elements.eyes.value = character.eyeColor;
+    elements.role.value = character.role || "none";
     elements.bodyType.value = character.bodyType || "average";
 
     document.querySelectorAll("[data-pose]").forEach(button => {
@@ -661,6 +734,12 @@ elements.pants.addEventListener("input", event => {
 elements.eyes.addEventListener("input", event => {
     character.eyeColor = event.target.value;
     drawCharacter();
+});
+
+elements.role.addEventListener("change", event => {
+    character.role = event.target.value;
+    drawCharacter();
+    elements.status.textContent = "Role: " + character.role;
 });
 
 // ==========================================

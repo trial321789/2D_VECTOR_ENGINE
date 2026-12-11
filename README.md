@@ -37,6 +37,30 @@ Procedural cartoon story production in the browser, built for short vertical
 - Scene and environment settings persist in `localStorage`
 - Video export: MP4 when the browser supports it, otherwise WebM
 - Separate **Character Builder** page for designing reusable cartoon characters
+- Combined technique system: 2D character animation, 2.5D depth,
+  motion graphics, cutout rigging, image-to-video and kinetic typography
+
+## Technique system
+
+Each scene can mix six animation techniques from the **TECHNIQUES** section
+of the Scene Editor:
+
+| Technique | What it adds | Scene controls |
+| --- | --- | --- |
+| 2D character animation | Expressive faces (neutral, happy, sad, angry, surprised, thinking, excited) plus mouth flaps synced to narration | Character A/B expression, *2D character animation* |
+| 2.5D animation | Depth-based parallax: background, actors, props and foreground move at different rates under the camera | *2.5D depth* slider (0 = flat, 1 = full parallax) |
+| Motion graphics | Animated camera work, scene transitions and accent shapes | Camera motion, *Scene transition*, *Motion graphic accent* |
+| Cutout animation | Articulated paper-layer rig with independent limb, torso and head pivots and secondary motion | *Cutout layer rig* |
+| AI image-to-video | Import an illustration; the engine animates it with Ken Burns, parallax bands, drift or pulse, plus generated dust and light rays | Image file, *Image motion*, *Clear image* |
+| Kinetic typography | Word-by-word captions timed against the narrated text with several visual styles | *Kinetic typography* (reveal, pop, typewriter, highlight, bounce, wave) |
+
+The default cast's Character A is a cartoon engineer (hard hat, goggles,
+tool belt and wrench), and the Character Builder exposes a **Role** selector
+so you can save engineer characters for reuse.
+
+An imported image is resized to a maximum of 720px and stored with the scene
+in `localStorage`. If browser storage is full, the image still works for the
+current session but is not persisted.
 
 ## Project structure
 
