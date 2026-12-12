@@ -2499,6 +2499,277 @@ const DEFAULT_SCENES = [
     }
 ];
 
+/* =========================================================
+   TECHNIQUE DEMO STORY
+   One playable scene per combined technique.
+========================================================= */
+
+const TECHNIQUE_DEMO_SCENES = [
+    {
+        id: "demo-1",
+        title: "2D Character Animation",
+        duration: 5,
+        dialogue: "",
+        caption: "Cartoon engineer with facial expressions",
+        voiceover: "Meet the engineer. Every expression is drawn in code.",
+        environment: "countryside",
+        prop: "none",
+        showA: true,
+        showB: false,
+        charAX: 360,
+        charBX: 520,
+        cameraZoom: 1.2,
+        cameraMotion: "push-in",
+        expressionA: "happy",
+        expressionB: "surprised",
+        technique2d: true,
+        cutout: true,
+        depth: 0.7,
+        transition: "fade",
+        kineticStyle: "pop",
+        motionAccent: "orbit"
+    },
+    {
+        id: "demo-2",
+        title: "Expression Range",
+        duration: 4,
+        dialogue: "",
+        caption: "Seven expressions, blinks and mouth flaps",
+        voiceover: "Happy, sad, angry, surprised, thinking, excited.",
+        environment: "pastel",
+        prop: "none",
+        showA: true,
+        showB: false,
+        charAX: 360,
+        charBX: 520,
+        cameraZoom: 1.4,
+        cameraMotion: "push-in",
+        expressionA: "thinking",
+        expressionB: "surprised",
+        technique2d: true,
+        cutout: false,
+        depth: 0.5,
+        transition: "zoom",
+        kineticStyle: "highlight",
+        motionAccent: "none"
+    },
+    {
+        id: "demo-3",
+        title: "2.5D Parallax",
+        duration: 5,
+        dialogue: "",
+        caption: "Flat layers moving at different depths",
+        voiceover: "Each layer moves at its own depth for a 2.5D feel.",
+        environment: "enchanted",
+        prop: "star",
+        showA: true,
+        showB: true,
+        charAX: 235,
+        charBX: 490,
+        cameraZoom: 1.28,
+        cameraMotion: "pan-right",
+        expressionA: "excited",
+        expressionB: "happy",
+        technique2d: true,
+        cutout: true,
+        depth: 1,
+        transition: "slide",
+        kineticStyle: "reveal",
+        motionAccent: "grid"
+    },
+    {
+        id: "demo-4",
+        title: "Cutout Rig",
+        duration: 5,
+        dialogue: "",
+        caption: "Articulated paper layers",
+        voiceover: "Head, torso, arms and legs move as separate layers.",
+        environment: "room",
+        prop: "none",
+        showA: true,
+        showB: true,
+        charAX: 240,
+        charBX: 480,
+        cameraZoom: 1.22,
+        cameraMotion: "static",
+        expressionA: "surprised",
+        expressionB: "happy",
+        technique2d: true,
+        cutout: true,
+        depth: 0.8,
+        transition: "zoom",
+        kineticStyle: "bounce",
+        motionAccent: "bars"
+    },
+    {
+        id: "demo-5",
+        title: "Motion Graphics",
+        duration: 4,
+        dialogue: "",
+        caption: "Moving camera and changing scenes",
+        voiceover: "Camera moves, scenes change and accents animate.",
+        environment: "city",
+        prop: "star",
+        showA: false,
+        showB: false,
+        charAX: 300,
+        charBX: 500,
+        cameraZoom: 1.32,
+        cameraMotion: "shake",
+        expressionA: "happy",
+        expressionB: "surprised",
+        technique2d: true,
+        cutout: true,
+        depth: 0.9,
+        transition: "whip",
+        kineticStyle: "wave",
+        motionAccent: "rays"
+    },
+    {
+        id: "demo-6",
+        title: "Kinetic Typography",
+        duration: 5,
+        dialogue: "",
+        caption: "Words appearing in sync with narration",
+        voiceover: "Words appear in sync with the narration.",
+        environment: "twilight",
+        prop: "none",
+        showA: false,
+        showB: false,
+        charAX: 300,
+        charBX: 500,
+        cameraZoom: 1.15,
+        cameraMotion: "push-in",
+        expressionA: "happy",
+        expressionB: "surprised",
+        technique2d: true,
+        cutout: true,
+        depth: 0.85,
+        transition: "flash",
+        kineticStyle: "typewriter",
+        motionAccent: "orbit"
+    },
+    {
+        id: "demo-7",
+        title: "AI Image to Video",
+        duration: 6,
+        dialogue: "",
+        caption: "An imported illustration animated with generated motion",
+        voiceover: "An illustration comes to life with generated motion.",
+        environment: "pastel",
+        prop: "none",
+        showA: false,
+        showB: false,
+        charAX: 300,
+        charBX: 500,
+        cameraZoom: 1.2,
+        cameraMotion: "push-in",
+        expressionA: "happy",
+        expressionB: "surprised",
+        technique2d: true,
+        cutout: true,
+        depth: 1,
+        transition: "fade",
+        kineticStyle: "reveal",
+        motionAccent: "none",
+        demoImage: true,
+        imageMotion: "parallax"
+    }
+];
+
+function createDemoIllustration() {
+    const offscreen = document.createElement("canvas");
+    offscreen.width = 720;
+    offscreen.height = 1280;
+
+    const g = offscreen.getContext("2d");
+
+    const sky = g.createLinearGradient(0, 0, 0, 900);
+    sky.addColorStop(0, "#2b2a4a");
+    sky.addColorStop(0.5, "#b87ea6");
+    sky.addColorStop(1, "#ffd9a8");
+    g.fillStyle = sky;
+    g.fillRect(0, 0, 720, 1280);
+
+    const sun = g.createRadialGradient(500, 380, 20, 500, 380, 220);
+    sun.addColorStop(0, "#fff3c4");
+    sun.addColorStop(1, "#fff3c400");
+    g.fillStyle = sun;
+    g.fillRect(240, 120, 520, 520);
+
+    g.fillStyle = "#fff3c4";
+    g.beginPath();
+    g.arc(500, 380, 90, 0, Math.PI * 2);
+    g.fill();
+
+    [["#4a3f68", 760], ["#3d3557", 860], ["#2a2440", 960]].forEach(([color, base], index) => {
+        g.fillStyle = color;
+        g.beginPath();
+        g.moveTo(0, base);
+        g.quadraticCurveTo(180 + index * 60, base - 160 - index * 30, 380, base - 40);
+        g.quadraticCurveTo(560, base - 180, 720, base - 60);
+        g.lineTo(720, 1280);
+        g.lineTo(0, 1280);
+        g.closePath();
+        g.fill();
+    });
+
+    for (let i = 0; i < 7; i++) {
+        const x = 60 + i * 105;
+        const y = 980 + (i % 3) * 40;
+
+        g.fillStyle = "#1b2530";
+        g.fillRect(x - 6, y - 90, 12, 100);
+        g.beginPath();
+        g.arc(x, y - 120, 46, 0, Math.PI * 2);
+        g.fill();
+    }
+
+    g.fillStyle = "#8a6a4e";
+    g.beginPath();
+    g.moveTo(330, 980);
+    g.lineTo(390, 980);
+    g.lineTo(560, 1280);
+    g.lineTo(160, 1280);
+    g.closePath();
+    g.fill();
+
+    for (let i = 0; i < 30; i++) {
+        const x = (i * 173) % 720;
+        const y = 500 + ((i * 97) % 700);
+
+        g.fillStyle = "#ffe9a0";
+        g.beginPath();
+        g.arc(x, y, 2 + (i % 3), 0, Math.PI * 2);
+        g.fill();
+    }
+
+    return offscreen.toDataURL("image/jpeg", 0.85);
+}
+
+function loadTechniqueDemo() {
+    pause();
+
+    const demo = TECHNIQUE_DEMO_SCENES.map((scene, index) => normalizeScene({
+        ...scene,
+        id: scene.id + "-" + Date.now()
+    }, index));
+
+    demo.forEach(scene => {
+        if (scene.demoImage) scene.imageSrc = createDemoIllustration();
+    });
+
+    scenes = demo;
+    selectedSceneIndex = 0;
+    state.time = 0;
+
+    recalculateDuration();
+    saveScenes();
+    syncSceneEditor();
+    render();
+    play();
+}
+
 function loadScenes() {
     try {
         const saved = JSON.parse(localStorage.getItem(SCENE_STORAGE_KEY));
@@ -2549,6 +2820,7 @@ const sceneEditorElements = {
     total: document.getElementById("totalDurationDisplay"),
     add: document.getElementById("addSceneBtn"),
     resetStory: document.getElementById("resetStoryBtn"),
+    demo: document.getElementById("techniqueDemoBtn"),
     remove: document.getElementById("deleteSceneBtn"),
     up: document.getElementById("moveSceneUpBtn"),
     down: document.getElementById("moveSceneDownBtn")
@@ -2951,6 +3223,11 @@ sceneEditorElements.resetStory.addEventListener("click", () => {
     pause();
     render();
     sceneEditorElements.status.textContent = "Story reset to defaults.";
+});
+
+sceneEditorElements.demo.addEventListener("click", () => {
+    loadTechniqueDemo();
+    sceneEditorElements.status.textContent = "Technique demo loaded and playing.";
 });
 
 function getSceneAtTime(time) {

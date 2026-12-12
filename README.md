@@ -58,6 +58,11 @@ The default cast's Character A is a cartoon engineer (hard hat, goggles,
 tool belt and wrench), and the Character Builder exposes a **Role** selector
 so you can save engineer characters for reuse.
 
+Use the **TECHNIQUE DEMO** button in the Scene Editor to load and play a
+seven-scene showcase (one scene per technique, including a built-in
+illustration for image-to-video). **RESET STORY** returns to the default
+story afterwards.
+
 An imported image is resized to a maximum of 720px and stored with the scene
 in `localStorage`. If browser storage is full, the image still works for the
 current session but is not persisted.
