@@ -89,6 +89,8 @@ const state = {
     chunks: [],
     cameraZoom: 1,
     cameraX: 0,
+    cameraY: 0,
+    cameraRotation: 0,
     characterA: {
         x: 245,
         y: 880,
@@ -500,12 +502,123 @@ function drawEnchantedForest() {
     drawEnchantedFireflies();
 }
 
+function drawPaperStorybook() {
+    // Warm paper sky
+    const sky = ctx.createLinearGradient(0, 0, 0, HEIGHT);
+    sky.addColorStop(0, "#f9eed9");
+    sky.addColorStop(0.55, "#f3dfc0");
+    sky.addColorStop(1, "#e8cfa8");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+    // Paper sun with a lifted shadow
+    ctx.save();
+    ctx.shadowColor = "#a8825a55";
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 10;
+    ellipse(545, 235, 76, 76, "#f6c96b");
+    ctx.restore();
+
+    // Paper clouds
+    ctx.save();
+    ctx.shadowColor = "#b99a7444";
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 8;
+    ellipse(150, 210, 62, 26, "#fffaf0");
+    ellipse(195, 195, 46, 32, "#fffaf0");
+    ellipse(108, 198, 36, 22, "#fffaf0");
+    ellipse(430, 330, 50, 22, "#fffaf0");
+    ellipse(468, 318, 34, 24, "#fffaf0");
+    ctx.restore();
+
+    // Layered paper hills, each with a cut edge and shadow
+    const hills = [
+        { y: 760, amp: 110, color: "#dfe8c8", edge: "#c2cfa9" },
+        { y: 870, amp: 140, color: "#c4dcae", edge: "#9fbb86" },
+        { y: 1000, amp: 165, color: "#a6cd8b", edge: "#7ba362" }
+    ];
+
+    hills.forEach(hill => {
+        ctx.save();
+        ctx.shadowColor = "#6b4d2e44";
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetY = -7;
+
+        ctx.fillStyle = hill.color;
+        ctx.beginPath();
+        ctx.moveTo(0, hill.y + 30);
+        ctx.quadraticCurveTo(WIDTH * 0.28, hill.y - hill.amp, WIDTH * 0.6, hill.y - 10);
+        ctx.quadraticCurveTo(WIDTH * 0.84, hill.y - hill.amp * 0.62, WIDTH, hill.y + 10);
+        ctx.lineTo(WIDTH, HEIGHT);
+        ctx.lineTo(0, HEIGHT);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.strokeStyle = hill.edge;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, hill.y + 30);
+        ctx.quadraticCurveTo(WIDTH * 0.28, hill.y - hill.amp, WIDTH * 0.6, hill.y - 10);
+        ctx.quadraticCurveTo(WIDTH * 0.84, hill.y - hill.amp * 0.62, WIDTH, hill.y + 10);
+        ctx.stroke();
+    });
+
+    // Folded paper ground
+    ctx.save();
+    ctx.shadowColor = "#6b4d2e44";
+    ctx.shadowBlur = 22;
+    ctx.shadowOffsetY = -8;
+    ctx.fillStyle = "#f0dcb8";
+    ctx.beginPath();
+    ctx.moveTo(0, HEIGHT);
+    ctx.lineTo(0, 1160);
+    ctx.lineTo(WIDTH * 0.25, 1118);
+    ctx.lineTo(WIDTH * 0.5, 1166);
+    ctx.lineTo(WIDTH * 0.75, 1112);
+    ctx.lineTo(WIDTH, 1155);
+    ctx.lineTo(WIDTH, HEIGHT);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Fold creases
+    ctx.strokeStyle = "#d6bd93aa";
+    ctx.lineWidth = 2;
+    [[0, 1160, WIDTH * 0.25, 1118], [WIDTH * 0.25, 1118, WIDTH * 0.5, 1166],
+     [WIDTH * 0.5, 1166, WIDTH * 0.75, 1112], [WIDTH * 0.75, 1112, WIDTH, 1155]].forEach(([x1, y1, x2, y2]) => {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+    });
+
+    // Paper trees
+    for (let i = 0; i < 5; i++) {
+        const x = 90 + i * 140;
+        const y = 1050 + (i % 3) * 30;
+
+        ctx.save();
+        ctx.shadowColor = "#6b4d2e33";
+        ctx.shadowBlur = 12;
+        ctx.shadowOffsetY = 6;
+        roundedRect(x - 8, y - 96, 16, 108, 6, "#c8a06c");
+        ellipse(x, y - 130, 48, 56, i % 2 ? "#8fbf73" : "#7fb266");
+        ctx.restore();
+    }
+}
+
 function drawEnvironmentPreset() {
     const preset = environment.preset;
     const skyColor = environment.sky;
     const groundColor = environment.ground;
 
     if (preset === "countryside") return false;
+
+    if (preset === "paper") {
+        drawPaperStorybook();
+        return true;
+    }
 
     if (preset === "pastel") {
         const pastelSky = ctx.createLinearGradient(0, 0, 0, HEIGHT);
@@ -1924,7 +2037,7 @@ function updateCamera() {
     const span = Math.max(0.001, current.end - current.start);
     const progress = clamp((state.time - current.start) / span, 0, 1);
 
-    const baseZoom = clamp(Number(scene.cameraZoom) || 1, 1, 1.6);
+    const baseZoom = clamp(Number(scene.cameraZoom) || 1, 1, 3);
     const motion = scene.cameraMotion || "auto";
 
     const resolved = motion === "auto"
@@ -1935,6 +2048,7 @@ function updateCamera() {
         baseZoom,
         resolved === "shake" ? 1.08 :
         resolved === "push-in" ? 1.05 :
+        resolved === "enter" ? baseZoom :
         baseZoom
     );
 
@@ -1951,29 +2065,78 @@ function updateCamera() {
     // Quick punch-in at the start of every scene.
     zoom *= 1 + 0.03 * Math.sin(Math.min(progress / 0.12, 1) * Math.PI);
 
-    let focusX = WIDTH / 2;
+    // ---- Focus point ----
+    const targetMode = scene.cameraTarget || "auto";
+    const hasProp = scene.prop && scene.prop !== "none";
 
-    if (scene.prop && scene.prop !== "none") {
-        focusX = 360;
-    } else if (scene.showA && scene.showB) {
-        focusX = (Number(scene.charAX) + Number(scene.charBX)) / 2;
-    } else if (scene.showA) {
+    let focusX = WIDTH / 2;
+    let focusY = HEIGHT / 2;
+
+    if (targetMode === "a") {
         focusX = Number(scene.charAX);
-    } else if (scene.showB) {
+    } else if (targetMode === "b") {
         focusX = Number(scene.charBX);
+    } else if (targetMode === "prop" || (targetMode === "auto" && hasProp)) {
+        focusX = 360;
+    } else if (targetMode === "auto" && scene.showA && scene.showB) {
+        focusX = (Number(scene.charAX) + Number(scene.charBX)) / 2;
+    } else if (targetMode === "auto" && scene.showA) {
+        focusX = Number(scene.charAX);
+    } else if (targetMode === "auto" && scene.showB) {
+        focusX = Number(scene.charBX);
+    }
+
+    if (hasProp && targetMode !== "center") focusY = 640;
+    else if (scene.showA || scene.showB) focusY = 730;
+
+    // ---- Camera angle preset ----
+    const angle = scene.cameraAngle || "wide";
+    let angleZoom = 1;
+    let rotation = 0;
+
+    if (angle === "medium") {
+        angleZoom = 1.12;
+    } else if (angle === "close-up") {
+        angleZoom = 1.5;
+        focusY = 610;
+    } else if (angle === "low-angle") {
+        angleZoom = 1.2;
+        focusY -= 120;
+        rotation = -0.012;
+    } else if (angle === "high-angle") {
+        angleZoom = 1.2;
+        focusY += 120;
+        rotation = 0.012;
+    } else if (angle === "dutch") {
+        angleZoom = 1.16;
+        rotation = 0.055;
+    } else if (angle === "inside") {
+        angleZoom = 2.1;
+    }
+
+    zoom *= angleZoom;
+
+    // Dolly INTO the 2D scene: the layers rush past the camera at the end.
+    if (resolved === "enter") {
+        const enter = easeInOut(clamp((progress - 0.55) / 0.45, 0, 1));
+        zoom *= 1 + enter * 1.8;
     }
 
     if (resolved === "pan-left") focusX += 70 * (1 - 2 * progress);
     if (resolved === "pan-right") focusX -= 70 * (1 - 2 * progress);
 
     let offsetX = (WIDTH / 2 - focusX) * (zoom - 1) * 0.8;
+    let offsetY = (HEIGHT / 2 - focusY) * (zoom - 1) * 0.35;
 
     if (resolved === "shake") {
         offsetX += Math.sin(state.time * 53) * 7;
+        offsetY += Math.cos(state.time * 61) * 4;
     }
 
     state.cameraZoom = zoom;
     state.cameraX = offsetX;
+    state.cameraY = offsetY;
+    state.cameraRotation = rotation;
 }
 
 function drawSafeZones() {
@@ -2020,13 +2183,69 @@ function applyDepth(depth, draw, overscan = 0) {
 
     const zoom = 1 + (state.cameraZoom - 1) * effective;
     const offsetX = state.cameraX * effective;
+    const offsetY = state.cameraY * effective;
+    const rotation = state.cameraRotation * effective;
+
     const scale = zoom * (1 + overscan);
 
     ctx.save();
-    ctx.translate(WIDTH / 2 + offsetX, HEIGHT / 2);
+    ctx.translate(WIDTH / 2 + offsetX, HEIGHT / 2 + offsetY);
+    if (rotation) ctx.rotate(rotation);
     ctx.scale(scale, scale);
     ctx.translate(-WIDTH / 2, -HEIGHT / 2);
     draw(effective);
+    ctx.restore();
+}
+
+function popUpEase(progress, delay = 0, duration = 0.5) {
+    return easeOutBack(clamp((progress - delay) / duration, 0, 1));
+}
+
+function withPopUp(progress, delay, pivotY, draw, gentle = false) {
+    const eased = clamp(popUpEase(progress, delay), 0, 1.15);
+
+    ctx.save();
+
+    if (gentle) {
+        const scale = 1.06 - 0.06 * eased;
+        ctx.translate(WIDTH / 2, HEIGHT / 2);
+        ctx.scale(scale, scale);
+        ctx.translate(-WIDTH / 2, -HEIGHT / 2);
+        ctx.globalAlpha = clamp(0.7 + 0.3 * eased, 0, 1);
+    } else {
+        ctx.translate(0, pivotY);
+        ctx.scale(0.72 + 0.28 * eased, 0.5 + 0.5 * eased);
+        ctx.translate(0, -pivotY);
+        ctx.globalAlpha = clamp(eased, 0, 1);
+    }
+
+    draw();
+    ctx.restore();
+}
+
+function drawPaperTexture() {
+    ctx.save();
+
+    // Fibres and grain
+    for (let i = 0; i < 180; i++) {
+        const seed = ((i * 97) % 101) / 101;
+        const x = (i * 137) % WIDTH;
+        const y = (seed * 1280) % HEIGHT;
+
+        ctx.fillStyle = i % 3 === 0 ? "#ffffff0a" : "#3a241208";
+        ctx.fillRect(x, y, 1 + (i % 3), 1);
+    }
+
+    // Soft paper edge
+    const edge = ctx.createRadialGradient(
+        WIDTH / 2, HEIGHT / 2, HEIGHT * 0.42,
+        WIDTH / 2, HEIGHT / 2, HEIGHT * 0.75
+    );
+    edge.addColorStop(0, "#00000000");
+    edge.addColorStop(1, "#3a241222");
+    ctx.fillStyle = edge;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
     ctx.restore();
 }
 
@@ -2085,6 +2304,31 @@ function drawTransition(current) {
         ctx.globalAlpha = (1 - t) * 0.25;
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    } else if (scene.transition === "page") {
+        ctx.drawImage(snapshot, 0, 0, WIDTH, HEIGHT);
+
+        const edgeX = WIDTH * (1 - eased);
+        const page = ctx.createLinearGradient(edgeX, 0, edgeX + 140, 0);
+        page.addColorStop(0, "#f6e7cb");
+        page.addColorStop(1, "#e2c9a4");
+
+        ctx.fillStyle = page;
+        ctx.beginPath();
+        ctx.moveTo(edgeX, 0);
+        ctx.lineTo(edgeX + 80, 0);
+        ctx.quadraticCurveTo(edgeX + 30, HEIGHT / 2, edgeX + 80, HEIGHT);
+        ctx.lineTo(edgeX, HEIGHT);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#00000033";
+        ctx.fillRect(edgeX + 80, 0, 26 * (1 - t), HEIGHT);
+    } else if (scene.transition === "pop") {
+        ctx.globalAlpha = 1 - eased;
+        const scale = 0.72 + 0.28 * eased;
+        ctx.translate(WIDTH / 2, HEIGHT / 2);
+        ctx.scale(scale, scale);
+        ctx.drawImage(snapshot, -WIDTH / 2, -HEIGHT / 2, WIDTH, HEIGHT);
     }
 
     ctx.restore();
@@ -2146,6 +2390,7 @@ function render() {
     drawTransition(current);
 
     drawVignette();
+    drawPaperTexture();
     drawSafeZones();
 
     updateInterface();
@@ -2220,6 +2465,8 @@ function reset() {
     state.time = 0;
     state.cameraZoom = 1;
     state.cameraX = 0;
+    state.cameraY = 0;
+    state.cameraRotation = 0;
 
     render();
 }
@@ -2375,9 +2622,11 @@ const SCENE_STORAGE_KEY = "VECTOR_ENGINE_SCENES_V2";
 
 const EXPRESSIONS = ["neutral", "happy", "sad", "angry", "surprised", "thinking", "excited"];
 const KINETIC_STYLES = ["reveal", "pop", "typewriter", "highlight", "bounce", "wave"];
-const TRANSITIONS = ["cut", "fade", "flash", "slide", "zoom", "whip"];
+const TRANSITIONS = ["cut", "fade", "flash", "slide", "zoom", "whip", "page", "pop"];
 const IMAGE_MOTIONS = ["kenburns", "parallax", "drift", "pulse"];
 const MOTION_ACCENTS = ["none", "orbit", "grid", "rays", "bars"];
+const CAMERA_TARGETS = ["auto", "a", "b", "prop", "center"];
+const CAMERA_ANGLES = ["wide", "medium", "close-up", "low-angle", "high-angle", "dutch", "inside"];
 
 const SCENE_TECHNIQUE_DEFAULTS = {
     expressionA: "happy",
@@ -2389,7 +2638,9 @@ const SCENE_TECHNIQUE_DEFAULTS = {
     kineticStyle: "pop",
     imageSrc: "",
     imageMotion: "kenburns",
-    motionAccent: "none"
+    motionAccent: "none",
+    cameraTarget: "auto",
+    cameraAngle: "wide"
 };
 
 function normalizeScene(scene, index) {
@@ -2400,8 +2651,10 @@ function normalizeScene(scene, index) {
         duration: clamp(Number(scene.duration) || 5, 1, 120),
         charAX: clamp(Number(scene.charAX) || 245, 50, 670),
         charBX: clamp(Number(scene.charBX) || 485, 50, 670),
-        cameraZoom: clamp(Number(scene.cameraZoom) || 1, 1, 1.6),
+        cameraZoom: clamp(Number(scene.cameraZoom) || 1, 1, 3),
         cameraMotion: typeof scene.cameraMotion === "string" ? scene.cameraMotion : "auto",
+        cameraTarget: CAMERA_TARGETS.includes(scene.cameraTarget) ? scene.cameraTarget : "auto",
+        cameraAngle: CAMERA_ANGLES.includes(scene.cameraAngle) ? scene.cameraAngle : "wide",
         voiceover: typeof scene.voiceover === "string" ? scene.voiceover : "",
         depth: clamp(Number(scene.depth ?? SCENE_TECHNIQUE_DEFAULTS.depth), 0, 1),
         technique2d: scene.technique2d !== false,
@@ -2431,7 +2684,9 @@ const DEFAULT_SCENES = [
         charAX: 300,
         charBX: 520,
         cameraZoom: 1.12,
-        cameraMotion: "push-in"
+        cameraMotion: "push-in",
+        cameraAngle: "medium",
+        cameraTarget: "a"
     },
     {
         id: "scene-2",
@@ -2447,7 +2702,9 @@ const DEFAULT_SCENES = [
         charAX: 230,
         charBX: 520,
         cameraZoom: 1.2,
-        cameraMotion: "push-in"
+        cameraMotion: "push-in",
+        cameraAngle: "close-up",
+        cameraTarget: "prop"
     },
     {
         id: "scene-3",
@@ -2463,7 +2720,9 @@ const DEFAULT_SCENES = [
         charAX: 245,
         charBX: 485,
         cameraZoom: 1.28,
-        cameraMotion: "shake"
+        cameraMotion: "shake",
+        cameraAngle: "dutch",
+        cameraTarget: "center"
     },
     {
         id: "scene-4",
@@ -2479,7 +2738,9 @@ const DEFAULT_SCENES = [
         charAX: 280,
         charBX: 520,
         cameraZoom: 1.22,
-        cameraMotion: "pan-left"
+        cameraMotion: "pan-left",
+        cameraAngle: "low-angle",
+        cameraTarget: "a"
     },
     {
         id: "scene-5",
@@ -2495,7 +2756,9 @@ const DEFAULT_SCENES = [
         charAX: 245,
         charBX: 485,
         cameraZoom: 1.35,
-        cameraMotion: "pull-out"
+        cameraMotion: "enter",
+        cameraAngle: "wide",
+        cameraTarget: "prop"
     }
 ];
 
@@ -2505,6 +2768,32 @@ const DEFAULT_SCENES = [
 ========================================================= */
 
 const TECHNIQUE_DEMO_SCENES = [
+    {
+        id: "demo-0",
+        title: "Paper Pop-Up World",
+        duration: 5,
+        dialogue: "",
+        caption: "Paper layers pop up like a storybook",
+        voiceover: "A paper world pops up, layer by layer.",
+        environment: "paper",
+        prop: "none",
+        showA: true,
+        showB: false,
+        charAX: 360,
+        charBX: 520,
+        cameraZoom: 1.1,
+        cameraMotion: "enter",
+        cameraTarget: "a",
+        cameraAngle: "medium",
+        expressionA: "excited",
+        expressionB: "happy",
+        technique2d: true,
+        cutout: true,
+        depth: 0.9,
+        transition: "page",
+        kineticStyle: "pop",
+        motionAccent: "orbit"
+    },
     {
         id: "demo-1",
         title: "2D Character Animation",
@@ -2673,7 +2962,8 @@ const TECHNIQUE_DEMO_SCENES = [
         kineticStyle: "reveal",
         motionAccent: "none",
         demoImage: true,
-        imageMotion: "parallax"
+        imageMotion: "parallax",
+        cameraAngle: "inside"
     }
 ];
 
@@ -2790,6 +3080,7 @@ let selectedSceneIndex = 0;
 
 const sceneEditorElements = {
     list: document.getElementById("sceneList"),
+    badge: document.getElementById("panelSceneBadge"),
     title: document.getElementById("sceneTitleInput"),
     duration: document.getElementById("sceneDurationInput"),
     dialogue: document.getElementById("sceneDialogueInput"),
@@ -2802,6 +3093,8 @@ const sceneEditorElements = {
     charBX: document.getElementById("sceneCharBXInput"),
     cameraZoom: document.getElementById("sceneCameraInput"),
     cameraMotion: document.getElementById("sceneCameraMotionInput"),
+    cameraTarget: document.getElementById("sceneCameraTargetInput"),
+    cameraAngle: document.getElementById("sceneCameraAngleInput"),
     voiceover: document.getElementById("sceneVoiceoverInput"),
     expressionA: document.getElementById("sceneExpressionAInput"),
     expressionB: document.getElementById("sceneExpressionBInput"),
@@ -2892,10 +3185,60 @@ function renderTimeline() {
         const makeClip = (track, className, label) => {
             const clip = document.createElement("div");
             clip.className = "timeline-clip " + className + (index === selectedSceneIndex ? " selected" : "");
+            clip.dataset.index = String(index);
             clip.style.flex = duration + " 1 0";
             clip.style.minWidth = Math.max(70, duration * 12) + "px";
             clip.title = scene.title + " — " + duration + " seconds";
-            clip.textContent = label;
+
+            if (track === sceneTrack) {
+                const leftHandle = document.createElement("span");
+                leftHandle.className = "clip-handle clip-handle-left";
+                leftHandle.title = "Drag to change scene length";
+
+                const labelElement = document.createElement("span");
+                labelElement.className = "clip-label";
+                labelElement.textContent = label;
+
+                const rightHandle = document.createElement("span");
+                rightHandle.className = "clip-handle clip-handle-right";
+                rightHandle.title = "Drag to change scene length";
+
+                clip.append(leftHandle, labelElement, rightHandle);
+                clip.draggable = true;
+
+                leftHandle.addEventListener("pointerdown", event => startClipResize(event, index, "left", clip));
+                rightHandle.addEventListener("pointerdown", event => startClipResize(event, index, "right", clip));
+
+                clip.addEventListener("dragstart", event => {
+                    event.dataTransfer.effectAllowed = "move";
+                    event.dataTransfer.setData("text/plain", String(index));
+                    clip.classList.add("dragging");
+                });
+
+                clip.addEventListener("dragend", () => {
+                    clip.classList.remove("dragging");
+                });
+
+                clip.addEventListener("dragover", event => {
+                    event.preventDefault();
+                    event.dataTransfer.dropEffect = "move";
+                    clip.classList.add("drop-target");
+                });
+
+                clip.addEventListener("dragleave", () => {
+                    clip.classList.remove("drop-target");
+                });
+
+                clip.addEventListener("drop", event => {
+                    event.preventDefault();
+                    clip.classList.remove("drop-target");
+                    const from = Number(event.dataTransfer.getData("text/plain"));
+                    moveSceneTo(from, index);
+                });
+            } else {
+                clip.textContent = label;
+            }
+
             clip.addEventListener("click", () => selectTimelineScene(index));
             track.appendChild(clip);
         };
@@ -2938,18 +3281,422 @@ function updateTimelinePlayhead() {
     playhead.style.left = (clamp(state.time / Math.max(1, DURATION), 0, 1) * 100) + "%";
 }
 
+/* =========================================================
+   EDITABLE TIMELINE (SCRUB / REORDER / RESIZE)
+========================================================= */
+
+function startClipResize(event, index, edge, clip) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const track = document.getElementById("timelineSceneTrack");
+    const trackWidth = track ? track.getBoundingClientRect().width : WIDTH;
+    const pixelsPerSecond = Math.max(1, trackWidth / Math.max(1, DURATION));
+
+    const startX = event.clientX;
+    const startDuration = Math.max(1, Number(scenes[index].duration) || 1);
+
+    clip.draggable = false;
+
+    const onMove = moveEvent => {
+        const delta = (moveEvent.clientX - startX) / pixelsPerSecond;
+        const raw = edge === "right" ? startDuration + delta : startDuration - delta;
+        const next = clamp(Math.round(raw * 10) / 10, 1, 120);
+
+        scenes[index].duration = next;
+
+        document.querySelectorAll('.timeline-clip[data-index="' + index + '"]').forEach(element => {
+            element.style.flex = next + " 1 0";
+        });
+
+        const label = clip.querySelector(".clip-label");
+        if (label) label.textContent = (index + 1) + ". " + scenes[index].title + " · " + next + "s";
+    };
+
+    const onUp = () => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        clip.draggable = true;
+        recalculateDuration();
+        saveScenes();
+        syncSceneEditor();
+        render();
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+}
+
+function moveSceneTo(from, to) {
+    if (from === to || from < 0 || to < 0 || from >= scenes.length || to >= scenes.length) return;
+
+    const [moved] = scenes.splice(from, 1);
+    scenes.splice(to, 0, moved);
+
+    if (selectedSceneIndex === from) selectedSceneIndex = to;
+    else if (from < selectedSceneIndex && to >= selectedSceneIndex) selectedSceneIndex--;
+    else if (from > selectedSceneIndex && to <= selectedSceneIndex) selectedSceneIndex++;
+
+    recalculateDuration();
+    saveScenes();
+    syncSceneEditor();
+    render();
+    showToast("Scene reordered.");
+}
+
+function initializeTimelineScrub() {
+    const ruler = document.getElementById("timelineRuler");
+    if (!ruler) return;
+
+    let scrubbing = false;
+
+    const timeFromEvent = event => {
+        const rect = ruler.getBoundingClientRect();
+        const ratio = clamp((event.clientX - rect.left) / Math.max(1, rect.width), 0, 1);
+        return ratio * DURATION;
+    };
+
+    const scrub = event => {
+        state.time = clamp(timeFromEvent(event), 0, DURATION);
+        render();
+    };
+
+    ruler.addEventListener("pointerdown", event => {
+        scrubbing = true;
+        pause();
+        if (ruler.setPointerCapture) ruler.setPointerCapture(event.pointerId);
+        scrub(event);
+    });
+
+    ruler.addEventListener("pointermove", event => {
+        if (scrubbing) scrub(event);
+    });
+
+    const stop = () => {
+        scrubbing = false;
+    };
+
+    ruler.addEventListener("pointerup", stop);
+    ruler.addEventListener("pointercancel", stop);
+}
+
+/* =========================================================
+   PANEL CATEGORIES + WORKING MENU BAR
+========================================================= */
+
+const PANEL_GROUPS = ["story", "cast", "scene", "style", "library"];
+
+function showPanel(group) {
+    if (!PANEL_GROUPS.includes(group)) group = "scene";
+
+    const properties = document.getElementById("propertiesPanel");
+    const library = document.getElementById("libraryPanel");
+
+    if (properties && library) {
+        if (group === "library") {
+            properties.hidden = true;
+            library.hidden = false;
+        } else {
+            properties.hidden = false;
+            library.hidden = true;
+
+            properties.querySelectorAll("[data-panel-group]").forEach(element => {
+                element.style.display = element.dataset.panelGroup === group ? "" : "none";
+            });
+        }
+    }
+
+    document.querySelectorAll(".dock-tab").forEach(tab => {
+        tab.classList.toggle("active", tab.dataset.panel === group);
+    });
+}
+
+function categorizeSettingsPanel() {
+    const properties = document.getElementById("propertiesPanel");
+    const library = document.getElementById("libraryPanel");
+    if (!properties || !library) return;
+
+    let group = "story";
+
+    Array.from(properties.children).forEach(child => {
+        if (child.id === "sceneEditor") {
+            categorizeSceneEditor(child);
+            return;
+        }
+
+        const label = child.matches("label") ? child.textContent.trim() : "";
+        const heading = child.matches("h2") ? child.textContent.trim() : "";
+
+        if (/^CHARACTER CAST/i.test(heading) || /^VOICE OVER/i.test(heading)) group = "cast";
+        if (/^Resolution/i.test(label) || /^Frame rate/i.test(label) || /^Duration/i.test(label)) group = "story";
+
+        child.dataset.panelGroup = group;
+    });
+
+    library.querySelectorAll(".library-group, .library-note").forEach(element => {
+        element.dataset.panelGroup = "library";
+    });
+}
+
+function categorizeSceneEditor(editor) {
+    Array.from(editor.children).forEach(child => {
+        if (child.classList.contains("scene-fields")) {
+            categorizeSceneFields(child);
+            return;
+        }
+        child.dataset.panelGroup = "scene";
+    });
+}
+
+function categorizeSceneFields(fields) {
+    let group = "scene";
+
+    Array.from(fields.children).forEach(child => {
+        if (child.matches("h3") && /TECHNIQUES/i.test(child.textContent)) group = "style";
+
+        const label = child.matches("label") ? child.textContent.trim() : "";
+        if (/^Voice over/i.test(label) || child.id === "sceneVoiceoverInput" || child.id === "speakSceneBtn") {
+            group = "scene";
+        }
+
+        child.dataset.panelGroup = group;
+    });
+}
+
+function showToast(message) {
+    let toast = document.getElementById("appToast");
+
+    if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "appToast";
+        toast.className = "app-toast";
+        document.body.appendChild(toast);
+    }
+
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    clearTimeout(toast._hideTimer);
+    toast._hideTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+}
+
+function closeMenus() {
+    document.querySelectorAll(".menu").forEach(menu => {
+        menu.classList.remove("open");
+        const dropdown = menu.querySelector(".menu-dropdown");
+        if (dropdown) dropdown.hidden = true;
+    });
+}
+
+function getMenuDefinitions() {
+    return [
+        {
+            label: "File",
+            items: [
+                { label: "New Technique Demo", action: () => { loadTechniqueDemo(); showToast("Technique demo playing."); } },
+                { label: "Reset Story", action: () => sceneEditorElements.resetStory.click() },
+                { separator: true },
+                { label: "Save Project JSON", action: downloadProject },
+                { label: "Export Video", action: () => exportVideo() }
+            ]
+        },
+        {
+            label: "Edit",
+            items: [
+                { label: "Add Scene", action: () => sceneEditorElements.add.click() },
+                { label: "Duplicate Scene", action: duplicateSelectedScene },
+                { label: "Delete Scene", action: () => sceneEditorElements.remove.click() },
+                { separator: true },
+                { label: "Move Scene Up", action: () => sceneEditorElements.up.click() },
+                { label: "Move Scene Down", action: () => sceneEditorElements.down.click() }
+            ]
+        },
+        {
+            label: "View",
+            items: [
+                { label: "Story Panel", action: () => showPanel("story") },
+                { label: "Cast Panel", action: () => showPanel("cast") },
+                { label: "Scene Panel", action: () => showPanel("scene") },
+                { label: "Style Panel", action: () => showPanel("style") },
+                { label: "Library Panel", action: () => showPanel("library") },
+                { separator: true },
+                { label: "Toggle Safe Zones", action: () => { safeZonesInput.checked = !safeZonesInput.checked; render(); } }
+            ]
+        },
+        {
+            label: "Insert",
+            items: [
+                { label: "Add Scene", action: () => sceneEditorElements.add.click() },
+                { label: "Import Image", action: () => sceneEditorElements.image.click() },
+                { label: "Add Caption", action: () => { showPanel("scene"); sceneEditorElements.caption.focus(); } },
+                { label: "Add Voice Over", action: () => { showPanel("scene"); sceneEditorElements.voiceover.focus(); } }
+            ]
+        },
+        {
+            label: "Modify",
+            items: [
+                { label: "Environment", action: () => { showPanel("story"); environmentPresetInput.focus(); } },
+                { label: "Character Cast", action: () => { showPanel("cast"); castAInput.focus(); } },
+                { label: "Camera", action: () => { showPanel("scene"); sceneEditorElements.cameraZoom.focus(); } },
+                { label: "Techniques", action: () => showPanel("style") }
+            ]
+        },
+        {
+            label: "Control",
+            items: [
+                { label: "Play", action: play },
+                { label: "Pause", action: pause },
+                { label: "Reset", action: reset },
+                { separator: true },
+                { label: "Toggle Sound", action: () => setSoundEnabled(!audioState.enabled) }
+            ]
+        },
+        {
+            label: "Help",
+            items: [
+                { label: "Keyboard Shortcuts", action: () => showToast("Space: play/pause · S: split scene · Delete: remove scene · +/-: timeline zoom · Esc: close menus") },
+                { label: "About", action: () => showToast("2D Vector Engine · paper pop-up storybook edition") }
+            ]
+        }
+    ];
+}
+
+function initializeMenubar() {
+    const bar = document.getElementById("menuBar");
+    if (!bar) return;
+
+    getMenuDefinitions().forEach(definition => {
+        const menu = document.createElement("div");
+        menu.className = "menu";
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "menu-item";
+        button.textContent = definition.label;
+
+        const dropdown = document.createElement("div");
+        dropdown.className = "menu-dropdown";
+        dropdown.hidden = true;
+
+        definition.items.forEach(item => {
+            if (item.separator) {
+                const separator = document.createElement("div");
+                separator.className = "menu-separator";
+                dropdown.appendChild(separator);
+                return;
+            }
+
+            const entry = document.createElement("button");
+            entry.type = "button";
+            entry.className = "menu-entry";
+            entry.textContent = item.label;
+            entry.addEventListener("click", () => {
+                closeMenus();
+                item.action();
+            });
+            dropdown.appendChild(entry);
+        });
+
+        button.addEventListener("click", event => {
+            event.stopPropagation();
+            const shouldOpen = dropdown.hidden;
+            closeMenus();
+            dropdown.hidden = !shouldOpen;
+            menu.classList.toggle("open", shouldOpen);
+        });
+
+        menu.append(button, dropdown);
+        bar.appendChild(menu);
+    });
+
+    document.addEventListener("click", closeMenus);
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") closeMenus();
+    });
+}
+
+function duplicateSelectedScene() {
+    const source = scenes[selectedSceneIndex];
+    if (!source) return;
+
+    const copy = normalizeScene({
+        ...source,
+        id: "scene-" + Date.now() + "-" + Math.random().toString(16).slice(2),
+        title: source.title + " Copy"
+    }, scenes.length);
+
+    scenes.splice(selectedSceneIndex + 1, 0, copy);
+    selectedSceneIndex++;
+    recalculateDuration();
+    saveScenes();
+    syncSceneEditor();
+    render();
+    showToast("Scene duplicated.");
+}
+
+function downloadProject() {
+    const blob = new Blob([JSON.stringify({ version: 1, environment, scenes }, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "2D_VECTOR_PROJECT.json";
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast("Project JSON saved.");
+}
+
+function splitSceneAtPlayhead() {
+    const current = getSceneAtTime(state.time);
+    const offset = state.time - current.start;
+    const remaining = current.end - state.time;
+
+    if (offset < 0.5 || remaining < 0.5) {
+        showToast("Move the playhead inside a scene to split it.");
+        return;
+    }
+
+    const scene = current.scene;
+    const left = normalizeScene({ ...scene, id: scene.id + "-a-" + Date.now(), duration: Math.round(offset * 10) / 10 }, current.index);
+    const right = normalizeScene({ ...scene, id: scene.id + "-b-" + Date.now(), duration: Math.round(remaining * 10) / 10, title: scene.title + " B" }, current.index + 1);
+
+    scenes.splice(current.index, 1, left, right);
+    selectedSceneIndex = current.index;
+    recalculateDuration();
+    saveScenes();
+    syncSceneEditor();
+    render();
+    showToast("Scene split at the playhead.");
+}
+
+function initializeShortcuts() {
+    document.addEventListener("keydown", event => {
+        const tag = (event.target.tagName || "").toLowerCase();
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+
+        if (event.key === " ") {
+            event.preventDefault();
+            if (state.playing) pause(); else play();
+        } else if (event.key.toLowerCase() === "s") {
+            splitSceneAtPlayhead();
+        } else if (event.key === "Delete" || event.key === "Backspace") {
+            sceneEditorElements.remove.click();
+        } else if (event.key === "+" || event.key === "=") {
+            document.getElementById("timelineZoomIn")?.click();
+        } else if (event.key === "-") {
+            document.getElementById("timelineZoomOut")?.click();
+        }
+    });
+}
+
 function initializeEditorWorkspace() {
     const transport = document.querySelector(".transport");
     const transportTarget = document.getElementById("timelineTransport");
     if (transport && transportTarget) transportTarget.appendChild(transport);
 
-    document.querySelectorAll("[data-dock]").forEach(button => {
-        button.addEventListener("click", () => {
-            document.querySelectorAll("[data-dock]").forEach(tab => tab.classList.toggle("active", tab === button));
-            document.querySelectorAll(".dock-content").forEach(panel => {
-                panel.hidden = panel.id !== button.dataset.dock;
-            });
-        });
+    document.querySelectorAll("[data-panel]").forEach(button => {
+        button.addEventListener("click", () => showPanel(button.dataset.panel));
     });
 
     document.getElementById("timelineZoomIn")?.addEventListener("click", () => {
@@ -2964,6 +3711,12 @@ function initializeEditorWorkspace() {
         timelineZoom = 1;
         renderTimeline();
     });
+
+    document.getElementById("timelineSplit")?.addEventListener("click", splitSceneAtPlayhead);
+    document.getElementById("timelineDuplicate")?.addEventListener("click", duplicateSelectedScene);
+    document.getElementById("timelineDelete")?.addEventListener("click", () => sceneEditorElements.remove.click());
+
+    initializeTimelineScrub();
 
     document.querySelectorAll(".tool-button").forEach(button => {
         button.addEventListener("click", () => {
@@ -3000,6 +3753,8 @@ function syncSceneEditor() {
     const scene = scenes[selectedSceneIndex];
     if (!scene) return;
 
+    sceneEditorElements.badge.textContent = "SCENE " + (selectedSceneIndex + 1) + " · " + String(scene.title).toUpperCase();
+
     sceneEditorElements.title.value = scene.title;
     sceneEditorElements.duration.value = scene.duration;
     sceneEditorElements.dialogue.value = scene.dialogue;
@@ -3012,6 +3767,8 @@ function syncSceneEditor() {
     sceneEditorElements.charBX.value = scene.charBX;
     sceneEditorElements.cameraZoom.value = scene.cameraZoom ?? 1;
     sceneEditorElements.cameraMotion.value = scene.cameraMotion || "auto";
+    sceneEditorElements.cameraTarget.value = scene.cameraTarget || "auto";
+    sceneEditorElements.cameraAngle.value = scene.cameraAngle || "wide";
     sceneEditorElements.voiceover.value = scene.voiceover || "";
 
     sceneEditorElements.expressionA.value = scene.expressionA || "happy";
@@ -3050,7 +3807,7 @@ function updateSelectedScene(field, value) {
     }
 
     if (field === "cameraZoom") {
-        value = clamp(Number(value) || 1, 1, 1.6);
+        value = clamp(Number(value) || 1, 1, 3);
         sceneEditorElements.cameraZoom.value = value;
     }
 
@@ -3124,6 +3881,8 @@ sceneEditorElements.charAX.addEventListener("change", event => updateSelectedSce
 sceneEditorElements.charBX.addEventListener("change", event => updateSelectedScene("charBX", event.target.value));
 sceneEditorElements.cameraZoom.addEventListener("change", event => updateSelectedScene("cameraZoom", event.target.value));
 sceneEditorElements.cameraMotion.addEventListener("change", event => updateSelectedScene("cameraMotion", event.target.value));
+sceneEditorElements.cameraTarget.addEventListener("change", event => updateSelectedScene("cameraTarget", event.target.value));
+sceneEditorElements.cameraAngle.addEventListener("change", event => updateSelectedScene("cameraAngle", event.target.value));
 sceneEditorElements.voiceover.addEventListener("input", event => updateSelectedScene("voiceover", event.target.value));
 
 sceneEditorElements.expressionA.addEventListener("change", event => updateSelectedScene("expressionA", event.target.value));
@@ -3375,8 +4134,10 @@ function drawStory() {
 
     // 2.5D far layer: background or imported illustration
     applyDepth(0.32, () => {
-        if (scene.imageSrc) drawImportedImage(scene, progress);
-        else drawBackground();
+        withPopUp(progress, 0, HEIGHT, () => {
+            if (scene.imageSrc) drawImportedImage(scene, progress);
+            else drawBackground();
+        }, true);
     }, 0.08);
 
     environment.preset = originalPreset;
@@ -3402,17 +4163,19 @@ function drawStory() {
 
     // 2.5D mid layer: actors
     applyDepth(0.92, () => {
-        const actor = (character, design, name) =>
-            scene.cutout
-                ? drawCharacterCutout(character, design, name)
-                : drawCharacter(character, design, name);
+        withPopUp(progress, 0.1, 880, () => {
+            const actor = (character, design, name) =>
+                scene.cutout
+                    ? drawCharacterCutout(character, design, name)
+                    : drawCharacter(character, design, name);
 
-        if (scene.showA) actor(characterA, designA, "ENGINEER");
-        if (scene.showB) actor(characterB, designB, "LUNA");
+            if (scene.showA) actor(characterA, designA, "ENGINEER");
+            if (scene.showB) actor(characterB, designB, "LUNA");
+        });
     });
 
     // 2.5D prop layer
-    applyDepth(0.62, () => drawSceneProp(scene.prop));
+    applyDepth(0.62, () => withPopUp(progress, 0.18, 700, () => drawSceneProp(scene.prop)));
 
     if (scene.prop === "red" || (scene.prop === "star" && current.index === scenes.length - 1)) {
         applyDepth(0.7, () => drawConfetti(progress));
@@ -3535,9 +4298,13 @@ function updateInterface() {
 }
 
 initializeEditorWorkspace();
+initializeMenubar();
+categorizeSettingsPanel();
+initializeShortcuts();
 recalculateDuration();
 syncSceneEditor();
 renderTimeline();
+showPanel("scene");
 
 /* =========================================================
    INITIALIZATION

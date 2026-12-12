@@ -276,6 +276,66 @@ html, body {
 .menu-project { color: #8999ae; }
 .menu-project span { color: #53d69b; margin: 0 8px; }
 
+/* Working menu bar */
+.menu-bar { display: flex; align-items: center; gap: 2px; }
+.menu { position: relative; }
+.menu-item {
+    padding: 5px 10px;
+    background: transparent;
+    border: 0;
+    border-radius: 4px;
+    color: #b9c5d6;
+    font-size: 11px;
+    font-weight: 600;
+}
+.menu-item:hover,
+.menu.open .menu-item { background: #283449; color: #fff; }
+.menu-dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 60;
+    min-width: 220px;
+    padding: 6px;
+    background: #1c2635;
+    border: 1px solid #3b4659;
+    border-radius: 8px;
+    box-shadow: 0 18px 40px #0009;
+}
+.menu-dropdown[hidden] { display: none !important; }
+.menu-entry {
+    display: block;
+    width: 100%;
+    padding: 8px 10px;
+    background: transparent;
+    border: 0;
+    border-radius: 5px;
+    color: #dce5f1;
+    font-size: 11px;
+    font-weight: 500;
+    text-align: left;
+}
+.menu-entry:hover { background: #2f4a72; color: #fff; }
+.menu-separator { height: 1px; margin: 5px 6px; background: #30394a; }
+
+.app-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    z-index: 100;
+    padding: 10px 16px;
+    transform: translate(-50%, 12px);
+    background: #1c2635;
+    border: 1px solid #3b4659;
+    border-radius: 8px;
+    color: #dce5f1;
+    font-size: 11px;
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.2s;
+}
+.app-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
 .workspace {
     flex: 1;
     min-height: 0;
@@ -352,22 +412,40 @@ html, body {
     background: #181f2c;
 }
 
+.panel-scene-badge {
+    height: 26px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    background: #111722;
+    border-bottom: 1px solid #30394a;
+    color: #f5c85a;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .dock-tabs {
     position: sticky;
     top: 0;
     z-index: 5;
     height: 38px;
     display: flex;
+    overflow-x: auto;
     background: #141b27;
     border-bottom: 1px solid #30394a;
 }
 .dock-tab {
-    flex: 1;
+    flex: 0 0 auto;
+    padding: 0 10px;
     border: 0;
     border-radius: 0;
     background: transparent;
     color: #8292a9;
-    font-size: 10px;
+    font-size: 9px;
 }
 .dock-tab.active { color: #fff; background: #202b3b; border-bottom: 2px solid #3688ff; }
 .dock-content { padding: 14px; }
@@ -454,12 +532,13 @@ html, body {
 }
 .ruler-label { height: 25px; padding-top: 7px; background: #1c2635; }
 .timeline-ruler, .timeline-track-content { position: relative; height: 100%; display: flex; flex: none; }
-.timeline-ruler { border-bottom: 1px solid #3b4659; }
+.timeline-ruler { border-bottom: 1px solid #3b4659; cursor: pointer; }
 .ruler-mark { position: absolute; top: 5px; color: #8798ae; font-size: 9px; transform: translateX(-50%); }
 .ruler-mark::before { content: ""; position: absolute; top: 12px; left: 50%; height: 7px; border-left: 1px solid #65758c; }
 .timeline-track-row { position: relative; border-bottom: 1px solid #30394a; }
 .timeline-track-content { gap: 2px; padding: 3px 2px; }
 .timeline-clip {
+    position: relative;
     min-width: 70px;
     height: 26px;
     display: flex;
@@ -473,6 +552,22 @@ html, body {
     white-space: nowrap;
     cursor: pointer;
 }
+.clip-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.clip-handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 2;
+    width: 8px;
+    background: #ffffff2e;
+    opacity: 0;
+    cursor: ew-resize;
+}
+.clip-handle-left { left: 0; border-right: 1px solid #ffffff55; }
+.clip-handle-right { right: 0; border-left: 1px solid #ffffff55; }
+.timeline-clip:hover .clip-handle { opacity: 1; }
+.timeline-clip.dragging { opacity: 0.45; }
+.timeline-clip.drop-target { outline: 2px dashed #f5c85a; outline-offset: -2px; }
 .clip-scene { background: #315f91; }
 .clip-background { background: #326d68; }
 .clip-character { background: #72558e; }

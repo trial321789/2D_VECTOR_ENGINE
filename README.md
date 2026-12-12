@@ -39,6 +39,19 @@ Procedural cartoon story production in the browser, built for short vertical
 - Separate **Character Builder** page for designing reusable cartoon characters
 - Combined technique system: 2D character animation, 2.5D depth,
   motion graphics, cutout rigging, image-to-video and kinetic typography
+- Working menu bar (File / Edit / View / Insert / Modify / Control / Help)
+  with real commands, including panel navigation
+- Categorized settings dock (Story, Cast, Scene, Style, Library) instead
+  of one long stacked panel
+- Editable video-style timeline: scrub the ruler, drag clips to reorder,
+  drag clip edges to change duration, split / duplicate / delete scenes
+- Paper storybook environment with layered cut-paper hills, fold creases
+  and lifted shadows
+- Camera focus, angle presets (wide, medium, close-up, low/high angle,
+  Dutch tilt, inside the 2D world) and an "enter the scene" dolly that
+  pushes through the depth layers
+- Keyboard shortcuts: Space play/pause, S split, Delete remove scene,
+  +/- timeline zoom
 
 ## Technique system
 
@@ -58,8 +71,8 @@ The default cast's Character A is a cartoon engineer (hard hat, goggles,
 tool belt and wrench), and the Character Builder exposes a **Role** selector
 so you can save engineer characters for reuse.
 
-Use the **TECHNIQUE DEMO** button in the Scene Editor to load and play a
-seven-scene showcase (one scene per technique, including a built-in
+Use the **TECHNIQUE DEMO** button in the Scene Editor to load and play an
+eight-scene showcase (one scene per technique, including a built-in
 illustration for image-to-video). **RESET STORY** returns to the default
 story afterwards.
 

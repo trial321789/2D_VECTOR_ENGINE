@@ -29,7 +29,7 @@
         <nav class="app-menubar">
             <div class="menu-group">
                 <span class="menu-brand">VECTOR</span>
-                <span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Modify</span><span>Control</span><span>Help</span>
+                <div id="menuBar" class="menu-bar"></div>
             </div>
             <div class="menu-project">2D VECTOR ENGINE <span>●</span> THE LITTLE LIGHT</div>
         </nav>
@@ -74,9 +74,13 @@
             </section>
 
             <aside class="settings-panel">
+                <div id="panelSceneBadge" class="panel-scene-badge">SCENE 1</div>
                 <div class="dock-tabs">
-                    <button type="button" class="dock-tab active" data-dock="propertiesPanel">PROPERTIES</button>
-                    <button type="button" class="dock-tab" data-dock="libraryPanel">LIBRARY</button>
+                    <button type="button" class="dock-tab" data-panel="story">STORY</button>
+                    <button type="button" class="dock-tab" data-panel="cast">CAST</button>
+                    <button type="button" class="dock-tab active" data-panel="scene">SCENE</button>
+                    <button type="button" class="dock-tab" data-panel="style">STYLE</button>
+                    <button type="button" class="dock-tab" data-panel="library">LIBRARY</button>
                 </div>
 
                 <div id="libraryPanel" class="dock-content" hidden>
@@ -235,6 +239,7 @@
                             <option value="pastel">Pastel Dream</option>
                             <option value="twilight">Twilight</option>
                             <option value="enchanted">Enchanted Forest</option>
+                            <option value="paper">Paper Storybook</option>
                         </select>
 
                         <label for="scenePropInput">Story prop</label>
@@ -258,7 +263,7 @@
                         <input id="sceneCharBXInput" type="number" min="50" max="670" value="485">
 
                         <label for="sceneCameraInput">Camera zoom (1 = none)</label>
-                        <input id="sceneCameraInput" type="number" min="1" max="1.6" step="0.05" value="1">
+                        <input id="sceneCameraInput" type="number" min="1" max="3" step="0.05" value="1">
 
                         <label for="sceneCameraMotionInput">Camera motion</label>
                         <select id="sceneCameraMotionInput">
@@ -269,6 +274,27 @@
                             <option value="pan-left">Pan left</option>
                             <option value="pan-right">Pan right</option>
                             <option value="shake">Shake</option>
+                            <option value="enter">Enter the scene (dolly inside)</option>
+                        </select>
+
+                        <label for="sceneCameraTargetInput">Camera focus</label>
+                        <select id="sceneCameraTargetInput">
+                            <option value="auto">Auto</option>
+                            <option value="a">Character A</option>
+                            <option value="b">Character B</option>
+                            <option value="prop">Story prop</option>
+                            <option value="center">Center</option>
+                        </select>
+
+                        <label for="sceneCameraAngleInput">Camera angle</label>
+                        <select id="sceneCameraAngleInput">
+                            <option value="wide">Wide</option>
+                            <option value="medium">Medium</option>
+                            <option value="close-up">Close up</option>
+                            <option value="low-angle">Low angle</option>
+                            <option value="high-angle">High angle</option>
+                            <option value="dutch">Dutch tilt</option>
+                            <option value="inside">Inside the 2D world</option>
                         </select>
 
                         <h3 class="scene-group-heading">TECHNIQUES</h3>
@@ -311,6 +337,8 @@
                             <option value="slide">Slide</option>
                             <option value="zoom">Zoom</option>
                             <option value="whip">Whip pan</option>
+                            <option value="page">Paper page turn</option>
+                            <option value="pop">Paper pop</option>
                         </select>
 
                         <label for="sceneKineticInput">Kinetic typography</label>
@@ -365,6 +393,9 @@
             <div class="timeline-toolbar">
                 <div class="timeline-heading">TIMELINE <span id="timelineSceneCount">5 SCENES</span></div>
                 <div class="timeline-tools">
+                    <button type="button" id="timelineSplit" title="Split scene at playhead">SPLIT</button>
+                    <button type="button" id="timelineDuplicate" title="Duplicate selected scene">DUP</button>
+                    <button type="button" id="timelineDelete" title="Delete selected scene">DEL</button>
                     <button type="button" id="timelineZoomOut" title="Zoom out">−</button>
                     <button type="button" id="timelineZoomIn" title="Zoom in">+</button>
                     <button type="button" id="timelineFit" title="Fit timeline">FIT</button>
